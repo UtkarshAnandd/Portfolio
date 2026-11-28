@@ -4,14 +4,26 @@
 export const site = {
   name: "Utkarsh Anand",
   shortName: "Utkarsh",
-  role: "Full-stack engineer · Open source contributor",
+  role: "Full-stack engineer and open source contributor",
   location: "Indore, India",
   tagline:
     "I build with TypeScript, React and Node, and I contribute to open source projects like Meshery (CNCF) and Sugar Labs Music Blocks.",
   email: "utkarsha137@gmail.com",
   domain: "utarx.in",
-  resumeUrl: "", // TODO: add a link to your resume PDF, then the Resume button appears.
+  timezone: "Asia/Kolkata",
+  availability: "Open to internships and remote roles.",
+  resumeUrl: "", // TODO: add a link to your resume PDF, then a Resume link appears in Contact.
 };
+
+// Large statement in About. Each word inks in as you scroll.
+export const aboutStatement =
+  "I learn by shipping in public codebases. I contribute to Meshery under the CNCF and to Sugar Labs Music Blocks, where my work covers bug fixes, test coverage and CI checks such as DCO sign-off.";
+
+export const facts = [
+  { label: "Studying", value: "B.Tech Computer Science, LNCT Bhopal, graduating May 2028" },
+  { label: "Based in", value: "Indore, India (IST, UTC+5:30)" },
+  { label: "Looking for", value: "Remote full-stack and AI engineering roles" },
+];
 
 export const socials = [
   { label: "GitHub", href: "https://github.com/UtkarshAnandd" },
@@ -22,16 +34,9 @@ export const socials = [
 
 export const navLinks = [
   { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
-  { label: "Open Source", href: "#open-source" },
+  { label: "Open source", href: "#open-source" },
   { label: "Projects", href: "#projects" },
   { label: "Contact", href: "#contact" },
-];
-
-export const about = [
-  "I'm a third-year B.Tech Computer Science student at LNCT Bhopal (graduating May 2028), working towards full-stack and AI engineering roles.",
-  "Most of my learning happens in public codebases. I contribute to Meshery and Layer5 under the CNCF, and to Sugar Labs Music Blocks, where I have worked on bug fixes, test coverage and CI tooling such as the DCO sign-off check.",
-  "I also document my progress in public on X.",
 ];
 
 export const skills: { group: string; items: string[] }[] = [

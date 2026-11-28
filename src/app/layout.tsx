@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/bricolage-grotesque/standard.css";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
 import { site } from "@/data/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(`https://${site.domain}`),
-  title: `${site.name} | ${site.role}`,
+  title: `${site.name} — ${site.role}`,
   description: site.tagline,
   openGraph: {
     title: site.name,
@@ -16,21 +17,22 @@ export const metadata: Metadata = {
   },
 };
 
-// Runs before first paint: turns on motion unless the visitor prefers reduced
-// motion. Without JS this never runs, so content is never left hidden.
-const motionScript = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.dataset.motion="on"}}catch(e){}`;
+export const viewport: Viewport = {
+  themeColor: "#e8e9ec",
+};
+
+// Runs before first paint. Turns motion on unless the visitor prefers reduced
+// motion. If the animation code has not started within 4s (script error, slow
+// network), motion is switched off again so content is never left hidden.
+const motionScript = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches){var d=document.documentElement;d.dataset.motion="on";setTimeout(function(){if(!window.__motionReady){delete d.dataset.motion}},4000)}}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable} h-full scroll-smooth antialiased`}
-      suppressHydrationWarning
-    >
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionScript }} />
       </head>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="min-h-screen">{children}</body>
     </html>
   );
 }

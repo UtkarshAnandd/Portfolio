@@ -1,23 +1,37 @@
+"use client";
+
+import { useRef } from "react";
 import { site } from "@/data/site";
 import NavLinks from "@/components/NavLinks";
+import MobileMenu from "@/components/MobileMenu";
+import { gsap, ScrollTrigger, useGSAP, motionOn } from "@/lib/motion";
 
 export default function Navbar() {
+  const ref = useRef<HTMLElement>(null);
+
+  // Hide while scrolling down, show again on the way up.
+  useGSAP(() => {
+    if (!motionOn()) return;
+    const show = gsap.quickTo(ref.current, "yPercent", { duration: 0.45, ease: "power3.out" });
+    ScrollTrigger.create({
+      start: 0,
+      end: "max",
+      onUpdate: (self) => show(self.direction === 1 && self.scroll() > 120 ? -100 : 0),
+    });
+    gsap.fromTo(ref.current, { yPercent: -100 }, { yPercent: 0, duration: 0.9, delay: 0.9, ease: "power3.out" });
+  });
+
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/70 backdrop-blur-md">
-      <nav className="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
-        <a href="#top" className="group font-mono text-sm font-semibold">
-          {site.shortName}
-          <span className="inline-block text-accent transition-transform duration-300 group-hover:scale-150">
-            .
-          </span>
+    <header
+      ref={ref}
+      className="fixed inset-x-0 top-0 z-50 bg-paper/85 backdrop-blur-md"
+    >
+      <nav className="mx-auto flex h-[var(--nav-h)] max-w-[1400px] items-center justify-between px-6 md:px-10">
+        <a href="#top" className="text-[0.95rem] font-medium">
+          {site.name}
         </a>
         <NavLinks />
-        <a
-          href="#contact"
-          className="rounded-full border border-border px-4 py-1.5 text-sm transition-colors hover:border-accent hover:text-accent sm:hidden"
-        >
-          Contact
-        </a>
+        <MobileMenu />
       </nav>
     </header>
   );

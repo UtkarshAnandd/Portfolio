@@ -1,43 +1,50 @@
-import Section from "@/components/Section";
 import { contributions } from "@/data/site";
 
 export default function OpenSource() {
+  const merged = contributions.filter((c) => c.status === "Merged");
+  const orgs = Array.from(new Set(merged.map((c) => c.org.replace(/ \(.*\)/, ""))));
+  const orgList = `${orgs.slice(0, -1).join(", ")} and ${orgs.at(-1)}`;
+
   return (
-    <Section id="open-source" eyebrow="03" title="Open Source">
-      <p className="mb-8 max-w-2xl text-lg text-muted" data-reveal>
-        Selected merged pull requests across Sugar Labs and the Meshery / Layer5
-        (CNCF) ecosystem.
-      </p>
-      <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
-        {contributions.map((c) => (
-          <li key={c.href} data-reveal>
-            <a
-              href={c.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex flex-col gap-1 p-5 transition-all duration-300 hover:bg-foreground/[0.03] hover:pl-7 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
-            >
-              <div>
-                <p className="font-medium transition-colors group-hover:text-accent">{c.title}</p>
-                <p className="mt-1 font-mono text-xs text-muted">
-                  {c.repo} #{c.number}
-                </p>
-              </div>
-              <span className="shrink-0 self-start rounded-full border border-accent/40 px-3 py-0.5 font-mono text-xs text-accent sm:self-center">
-                {c.status}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <a
-        href="https://github.com/UtkarshAnandd"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="link-arrow mt-6 inline-block text-sm text-muted transition-colors hover:text-foreground"
-      >
-        More on GitHub <span>↗</span>
-      </a>
-    </Section>
+    <section id="open-source" className="scroll-mt-16 border-t border-rule">
+      <div className="mx-auto grid max-w-[1400px] gap-y-10 px-6 py-24 md:grid-cols-12 md:px-10 md:py-40">
+        <h2 className="text-[0.95rem] text-graphite md:col-span-3">Open source</h2>
+
+        <div className="md:col-span-9">
+          <p className="font-display max-w-[24ch] text-[clamp(1.75rem,3.2vw,2.75rem)] leading-[1.1] tracking-[-0.02em] [font-variation-settings:'wght'_520,'wdth'_88]">
+            {merged.length} merged pull requests to {orgList}.
+          </p>
+
+          <ul className="mt-14 border-t border-rule">
+            {merged.map((c) => (
+              <li key={c.href} className="border-b border-rule">
+                <a
+                  href={c.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ink-row grid gap-1 px-1 py-6 md:grid-cols-12 md:items-baseline md:gap-6 md:px-4"
+                >
+                  <span className="font-display text-[clamp(1.25rem,2vw,1.6rem)] leading-snug [font-variation-settings:'wght'_560,'wdth'_90] md:col-span-8">
+                    {c.title}
+                  </span>
+                  <span className="ink-row-muted text-[0.95rem] text-graphite transition-colors md:col-span-4 md:text-right">
+                    {c.repo} #{c.number}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <a
+            href="https://github.com/UtkarshAnandd"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="draw-line mt-8 inline-block pb-0.5"
+          >
+            See all my work on GitHub
+          </a>
+        </div>
+      </div>
+    </section>
   );
 }

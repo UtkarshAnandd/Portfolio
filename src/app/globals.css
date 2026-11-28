@@ -1,238 +1,209 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. Change colours here and the whole site follows.
- * Dark is the default; light mode kicks in via prefers-color-scheme.
+ * Design tokens — "signal" palette.
+ * Cool paper, ink, graphite text, hairline rules, one cobalt accent.
+ * The contact section flips to ink.
  */
 :root {
-  --background: #0a0a0a;
-  --foreground: #ededed;
-  --muted: #a1a1aa;
-  --border: #27272a;
-  --card: #111113;
-  --accent: #a3e635;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --background: #fafafa;
-    --foreground: #18181b;
-    --muted: #52525b;
-    --border: #e4e4e7;
-    --card: #ffffff;
-    --accent: #4d7c0f;
-  }
+  --paper: #e8e9ec;
+  --ink: #15171c;
+  --graphite: #5a5f6b;
+  --rule: #c8cad0;
+  --cobalt: #2b3ff0;
+  --night-muted: #9a9faa;
+  --nav-h: 4rem;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
-  --color-card: var(--card);
-  --color-accent: var(--accent);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-rule: var(--rule);
+  --color-cobalt: var(--cobalt);
+  --color-night-muted: var(--night-muted);
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.6;
 }
 
 ::selection {
-  background: var(--accent);
-  color: var(--background);
+  background: var(--cobalt);
+  color: var(--paper);
 }
 
-/* ------------------------------------------------------------------ */
-/* Motion                                                              */
-/* ------------------------------------------------------------------ */
+:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
 
-/* Scroll reveal. Hidden state only applies once JS has switched motion on. */
-html[data-motion="on"] [data-reveal]:not([data-visible]) {
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Variable-weight text: each glyph's weight/width is set by <WeightText /> */
+.vchar {
+  display: inline-block;
+  font-variation-settings: "wght" var(--w, 640), "wdth" var(--s, 80);
+  transition: font-variation-settings 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Hero name intro: glyphs rise from behind a mask */
+.mask-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+html[data-motion="on"] [data-intro="char"] {
+  transform: translateY(110%);
+}
+html[data-motion="on"] [data-intro="fade"] {
   opacity: 0;
 }
 
-[data-visible] {
-  animation: reveal 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms) backwards;
+/* About: words ink in as you scroll */
+html[data-motion="on"] .scrub-word {
+  opacity: 0.16;
 }
 
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-    filter: blur(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
+/* Underline that draws on hover / focus */
+.draw-line {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 100% 100%;
+  background-size: 0% 1px;
+  transition: background-size 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.draw-line:hover,
+.draw-line:focus-visible,
+.draw-line[aria-current="true"] {
+  background-position: 0 100%;
+  background-size: 100% 1px;
 }
 
-/* Hero background */
-.hero-grid {
-  background-image:
-    linear-gradient(var(--border) 1px, transparent 1px),
-    linear-gradient(90deg, var(--border) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 70% 60% at 30% 40%, black 20%, transparent 75%);
-  opacity: 0.5;
-}
-
-.hero-blob {
-  position: absolute;
-  width: 28rem;
-  height: 28rem;
-  border-radius: 9999px;
-  filter: blur(90px);
-  opacity: 0.18;
-}
-
-.hero-blob-1 {
-  top: -6rem;
-  left: -4rem;
-  background: var(--accent);
-  animation: drift-1 18s ease-in-out infinite alternate;
-}
-
-.hero-blob-2 {
-  bottom: -10rem;
-  right: -6rem;
-  background: #22d3ee;
-  animation: drift-2 22s ease-in-out infinite alternate;
-}
-
-@keyframes drift-1 {
-  to {
-    transform: translate(12rem, 6rem) scale(1.15);
-  }
-}
-
-@keyframes drift-2 {
-  to {
-    transform: translate(-10rem, -8rem) scale(0.9);
-  }
-}
-
-/* Name shine */
-.text-gradient {
-  background: linear-gradient(
-    100deg,
-    var(--foreground) 40%,
-    var(--accent) 50%,
-    var(--foreground) 60%
-  );
-  background-size: 250% 100%;
-  background-position: 100% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: shine 7s ease-in-out 1.2s infinite;
-}
-
-@keyframes shine {
-  0% {
-    background-position: 100% 0;
-  }
-  35%,
-  100% {
-    background-position: 0% 0;
-  }
-}
-
-/* Availability dot */
-.pulse-ring {
-  animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-@keyframes ping {
-  75%,
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-}
-
-/* Cards: lift on hover */
-.card-hover {
-  transition:
-    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
-    border-color 0.35s ease;
-}
-
-.card-hover:hover {
-  transform: translateY(-4px);
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
-}
-
-/* Cards: mouse-follow glow (coordinates set by <Spotlight />) */
-[data-spotlight] {
+/* Open-source rows: cobalt fills from the left on hover */
+.ink-row {
   position: relative;
+  isolation: isolate;
+  transition: color 0.4s ease;
 }
-
-[data-spotlight]::before {
+.ink-row::before {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: inherit;
+  z-index: -1;
+  background: var(--cobalt);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.55s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.ink-row:hover,
+.ink-row:focus-visible {
+  color: var(--paper);
+}
+.ink-row:hover::before,
+.ink-row:focus-visible::before {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.ink-row:hover .ink-row-muted,
+.ink-row:focus-visible .ink-row-muted {
+  color: color-mix(in srgb, var(--paper) 75%, transparent);
+}
+
+/* Custom cursor (fine pointers only; hidden until it moves) */
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
   pointer-events: none;
-  background: radial-gradient(
-    320px circle at var(--mx, 50%) var(--my, 50%),
-    color-mix(in srgb, var(--accent) 14%, transparent),
-    transparent 65%
-  );
+  border-radius: 9999px;
+  mix-blend-mode: difference;
   opacity: 0;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.3s ease;
 }
-
-[data-spotlight]:hover::before {
-  opacity: 1;
+.cursor-dot {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  background: #fff;
 }
-
-/* Links: arrow nudges diagonally */
-.link-arrow span {
-  display: inline-block;
-  transition: transform 0.25s ease;
+.cursor-ring {
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1px solid #fff;
+  transition:
+    opacity 0.3s ease,
+    width 0.35s ease,
+    height 0.35s ease,
+    margin 0.35s ease;
 }
-
-.link-arrow:hover span {
-  transform: translate(2px, -2px);
+.cursor-ring[data-hover="true"] {
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
 }
-
-/* Email: underline that fills into a highlight on hover */
-.underline-grow {
-  padding-bottom: 0.2em;
-  background-image:
-    linear-gradient(var(--accent), var(--accent)),
-    linear-gradient(
-      color-mix(in srgb, var(--accent) 18%, transparent),
-      color-mix(in srgb, var(--accent) 18%, transparent)
-    );
-  background-repeat: no-repeat;
-  background-position:
-    0 100%,
-    0 100%;
-  background-size:
-    100% 2px,
-    100% 0%;
-  transition: background-size 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.underline-grow:hover {
-  background-size:
-    100% 2px,
-    100% 45%;
-}
-
-/* Respect reduced-motion: no animations, no transitions, no smooth scroll. */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+@media (hover: hover) and (pointer: fine) {
+  html[data-motion="on"][data-cursor="on"] .cursor {
+    opacity: 1;
   }
+  html[data-motion="on"][data-cursor="on"],
+  html[data-motion="on"][data-cursor="on"] a,
+  html[data-motion="on"][data-cursor="on"] button {
+    cursor: none;
+  }
+}
 
+/* Scroll cue line */
+@keyframes cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  51% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+.cue-line {
+  animation: cue 2.2s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
