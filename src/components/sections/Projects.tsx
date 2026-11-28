@@ -32,14 +32,14 @@ export default function Projects() {
   );
 
   return (
-    <section id="projects" ref={section} className="scroll-mt-16 overflow-hidden border-t border-rule">
+    <section id="projects" ref={section} className="scroll-mt-16 overflow-hidden border-t border-line">
       <div
         ref={track}
         className="flex flex-col lg:h-screen lg:w-max lg:flex-row lg:items-stretch"
       >
         <div className="flex shrink-0 flex-col justify-between px-6 pt-24 pb-10 md:px-10 lg:w-[34vw] lg:py-28">
-          <h2 className="text-[0.95rem] text-graphite">Projects</h2>
-          <p className="font-display mt-8 max-w-[14ch] text-[clamp(2.25rem,4vw,3.75rem)] leading-[1.02] tracking-[-0.03em] [font-variation-settings:'wght'_560,'wdth'_85]">
+          <h2 className="text-[0.95rem] text-haze">Projects</h2>
+          <p className="font-display mt-8 max-w-[14ch] text-[clamp(2.25rem,4vw,3.75rem)] leading-[1.02] [font-variation-settings:'wght'_700]">
             What I&apos;m building now.
           </p>
         </div>
@@ -47,15 +47,21 @@ export default function Projects() {
         {projects.map((p) => (
           <article
             key={p.name}
-            className="flex shrink-0 flex-col justify-between border-t border-rule px-6 py-14 md:px-10 lg:w-[min(62vw,900px)] lg:border-t-0 lg:border-l lg:py-28"
+            className="flex shrink-0 flex-col justify-between border-t border-line px-6 py-14 md:px-10 lg:w-[min(62vw,900px)] lg:border-t-0 lg:border-l lg:py-28"
           >
-            <p className="text-[0.95rem] text-graphite">{p.status}</p>
+            <p className="flex items-center gap-2 text-[0.95rem] text-haze">
+              <span
+                aria-hidden
+                className={`h-2 w-2 rounded-full ${p.status === "Shipped" ? "bg-teal" : "bg-pink"}`}
+              />
+              {p.status}
+            </p>
             <div className="mt-16 lg:mt-0">
-              <h3 className="font-display text-[clamp(3rem,7.5vw,7.5rem)] leading-[0.9] tracking-[-0.04em] [font-variation-settings:'wght'_640,'wdth'_78]">
+              <h3 className="font-display poster-shadow uppercase text-[clamp(3.5rem,8.5vw,8.5rem)] leading-[0.88] [font-variation-settings:'wght'_850]">
                 {p.name}
               </h3>
               <p className="mt-8 max-w-[46ch] text-lg leading-relaxed">{p.description}</p>
-              <p className="mt-6 text-[0.95rem] text-graphite">{p.tech.join(", ")}</p>
+              <p className="mt-6 text-[0.95rem] text-haze">{p.tech.join(", ")}</p>
               {p.href && (
                 <a
                   href={p.href}

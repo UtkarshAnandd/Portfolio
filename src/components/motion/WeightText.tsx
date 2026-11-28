@@ -7,8 +7,8 @@ type Props = {
   text: string;
   className?: string;
   /** Weight/width at rest and at the cursor. */
-  rest?: { w: number; s: number };
-  peak?: { w: number; s: number };
+  rest?: number;
+  peak?: number;
   /** How far (px) the cursor's influence reaches. */
   radius?: number;
   /** Mark glyphs for the hero intro animation. */
@@ -16,12 +16,12 @@ type Props = {
 };
 
 // Splits text into glyphs whose weight and width swell as the cursor nears them.
-// Uses the variable axes of Bricolage Grotesque (wght 200–800, wdth 75–100).
+// Uses the weight axis of Big Shoulders Display (wght 100–900).
 export default function WeightText({
   text,
   className,
-  rest = { w: 640, s: 78 },
-  peak = { w: 800, s: 100 },
+  rest = 700,
+  peak = 900,
   radius = 260,
   intro = false,
 }: Props) {
@@ -42,8 +42,7 @@ export default function WeightText({
         const d = Math.hypot(px - (r.left + r.width / 2), py - (r.top + r.height / 2));
         const t = Math.max(0, 1 - d / radius);
         const e = t * t * (3 - 2 * t); // smoothstep
-        c.style.setProperty("--w", String(Math.round(rest.w + (peak.w - rest.w) * e)));
-        c.style.setProperty("--s", String(Math.round(rest.s + (peak.s - rest.s) * e)));
+        c.style.setProperty("--w", String(Math.round(rest + (peak - rest) * e)));
       }
     };
     const onMove = (e: PointerEvent) => {
@@ -57,9 +56,9 @@ export default function WeightText({
       window.removeEventListener("pointermove", onMove);
       cancelAnimationFrame(frame);
     };
-  }, [rest.w, rest.s, peak.w, peak.s, radius]);
+  }, [rest, peak, radius]);
 
-  const style = { "--w": rest.w, "--s": rest.s } as React.CSSProperties;
+  const style = { "--w": rest } as React.CSSProperties;
 
   return (
     <span ref={ref} className={className}>

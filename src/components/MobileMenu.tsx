@@ -62,7 +62,7 @@ export default function MobileMenu() {
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="fixed inset-0 z-[80] flex flex-col bg-ink px-6 text-paper"
+            className="fixed inset-0 z-[80] flex flex-col bg-night px-6 text-cream"
           >
             <div className="flex h-[var(--nav-h)] items-center justify-between">
               <span className="text-[0.95rem] font-medium">{site.name}</span>
@@ -76,15 +76,15 @@ export default function MobileMenu() {
                   <a
                     href={l.href}
                     onClick={() => setOpen(false)}
-                    className="font-display block text-6xl leading-tight"
-                    style={{ fontVariationSettings: '"wght" 600, "wdth" 80' }}
+                    className="font-display block text-6xl leading-tight uppercase"
+                    style={{ fontVariationSettings: '"wght" 800' }}
                   >
                     {l.label}
                   </a>
                 </li>
               ))}
             </ul>
-            <a href={`mailto:${site.email}`} className="mt-auto mb-10 text-night-muted">
+            <a href={`mailto:${site.email}`} className="mt-auto mb-10 text-haze">
               {site.email}
             </a>
           </div>,

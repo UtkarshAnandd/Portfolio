@@ -24,7 +24,7 @@ export default function Navbar() {
   return (
     <header
       ref={ref}
-      className="fixed inset-x-0 top-0 z-50 bg-paper/85 backdrop-blur-md"
+      className="fixed inset-x-0 top-0 z-50 bg-night/70 backdrop-blur-md"
     >
       <nav className="mx-auto flex h-[var(--nav-h)] max-w-[1400px] items-center justify-between px-6 md:px-10">
         <a href="#top" className="text-[0.95rem] font-medium">

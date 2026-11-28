@@ -1,34 +1,42 @@
 @import "tailwindcss";
 
 /*
- * Design tokens — "signal" palette.
- * Cool paper, ink, graphite text, hairline rules, one cobalt accent.
- * The contact section flips to ink.
+ * Design tokens — "sunset" theme.
+ * Deep purple night, warm white text, neon pink / orange / teal, sun yellow.
  */
 :root {
-  --paper: #e8e9ec;
-  --ink: #15171c;
-  --graphite: #5a5f6b;
-  --rule: #c8cad0;
-  --cobalt: #2b3ff0;
-  --night-muted: #9a9faa;
+  --night: #140a26;
+  --night-2: #1d0f36;
+  --dusk: #2a1150;
+  --cream: #fff4ea;
+  --haze: #b9a6cf;
+  --line: rgb(255 255 255 / 0.12);
+  --pink: #ff2e88;
+  --orange: #ff8a3d;
+  --teal: #2de2e6;
+  --sun: #ffc857;
   --nav-h: 4rem;
+  --sunset: linear-gradient(180deg, #ffc857 0%, #ff8a3d 30%, #ff2e88 62%, #7b2ff7 100%);
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-ink: var(--ink);
-  --color-graphite: var(--graphite);
-  --color-rule: var(--rule);
-  --color-cobalt: var(--cobalt);
-  --color-night-muted: var(--night-muted);
-  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-dusk: var(--dusk);
+  --color-cream: var(--cream);
+  --color-haze: var(--haze);
+  --color-line: var(--line);
+  --color-pink: var(--pink);
+  --color-orange: var(--orange);
+  --color-teal: var(--teal);
+  --color-sun: var(--sun);
+  --font-display: "Big Shoulders Display Variable", "Impact", system-ui, sans-serif;
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;
 }
 
 html {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--night);
+  color: var(--cream);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -39,19 +47,41 @@ body {
 }
 
 ::selection {
-  background: var(--cobalt);
-  color: var(--paper);
+  background: var(--pink);
+  color: var(--night);
 }
 
 :focus-visible {
-  outline: 2px solid var(--cobalt);
+  outline: 2px solid var(--teal);
   outline-offset: 4px;
   border-radius: 2px;
 }
 
 .font-display {
   font-family: var(--font-display);
-  font-optical-sizing: auto;
+}
+
+/* Retro poster type: a hard offset shadow in neon pink */
+.poster-shadow {
+  text-shadow: 0.045em 0.045em 0 var(--pink);
+}
+
+/* Sunset gradient fill for short text (not used on split/animated glyphs) */
+.sunset-text {
+  background: var(--sunset);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Film grain over everything, for a printed-poster feel */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
 /* Lenis smooth scroll */
@@ -66,18 +96,18 @@ html.lenis body {
   overflow: hidden;
 }
 
-/* Variable-weight text: each glyph's weight/width is set by <WeightText /> */
+/* Variable-weight text: each glyph's weight is set by <WeightText /> */
 .vchar {
   display: inline-block;
-  font-variation-settings: "wght" var(--w, 640), "wdth" var(--s, 80);
+  font-variation-settings: "wght" var(--w, 800);
   transition: font-variation-settings 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* Hero name intro: glyphs rise from behind a mask */
+/* Hero intro */
 .mask-line {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.06em;
+  padding: 0 0.08em 0.08em 0;
 }
 html[data-motion="on"] [data-intro="char"] {
   transform: translateY(110%);
@@ -86,9 +116,9 @@ html[data-motion="on"] [data-intro="fade"] {
   opacity: 0;
 }
 
-/* About: words ink in as you scroll */
+/* About: words light up as you scroll */
 html[data-motion="on"] .scrub-word {
-  opacity: 0.16;
+  opacity: 0.18;
 }
 
 /* Underline that draws on hover / focus */
@@ -105,8 +135,12 @@ html[data-motion="on"] .scrub-word {
   background-position: 0 100%;
   background-size: 100% 1px;
 }
+.draw-line[aria-current="true"] {
+  background-image: linear-gradient(var(--pink), var(--pink));
+  background-size: 100% 2px;
+}
 
-/* Open-source rows: cobalt fills from the left on hover */
+/* Open-source rows: a sunset gradient sweeps in from the left on hover */
 .ink-row {
   position: relative;
   isolation: isolate;
@@ -117,14 +151,14 @@ html[data-motion="on"] .scrub-word {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--cobalt);
+  background: linear-gradient(90deg, var(--pink), var(--orange));
   transform: scaleX(0);
   transform-origin: right;
   transition: transform 0.55s cubic-bezier(0.7, 0, 0.2, 1);
 }
 .ink-row:hover,
 .ink-row:focus-visible {
-  color: var(--paper);
+  color: var(--night);
 }
 .ink-row:hover::before,
 .ink-row:focus-visible::before {
@@ -133,7 +167,40 @@ html[data-motion="on"] .scrub-word {
 }
 .ink-row:hover .ink-row-muted,
 .ink-row:focus-visible .ink-row-muted {
-  color: color-mix(in srgb, var(--paper) 75%, transparent);
+  color: rgb(20 10 38 / 0.75);
+}
+
+/* Hero sun: stripes cut into its lower half */
+.sun {
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #ffe08a 0%, var(--sun) 25%, var(--orange) 60%, var(--pink) 100%);
+  box-shadow:
+    0 0 80px rgb(255 138 61 / 0.55),
+    0 0 220px rgb(255 46 136 / 0.35);
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0 52%,
+    transparent 52% 55%,
+    #000 55% 63%,
+    transparent 63% 67%,
+    #000 67% 74%,
+    transparent 74% 79%,
+    #000 79% 85%,
+    transparent 85% 91%,
+    #000 91% 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    #000 0 52%,
+    transparent 52% 55%,
+    #000 55% 63%,
+    transparent 63% 67%,
+    #000 67% 74%,
+    transparent 74% 79%,
+    #000 79% 85%,
+    transparent 85% 91%,
+    #000 91% 100%
+  );
 }
 
 /* Custom cursor (fine pointers only; hidden until it moves) */
@@ -144,7 +211,6 @@ html[data-motion="on"] .scrub-word {
   z-index: 100;
   pointer-events: none;
   border-radius: 9999px;
-  mix-blend-mode: difference;
   opacity: 0;
   transition: opacity 0.3s ease;
 }
@@ -152,13 +218,14 @@ html[data-motion="on"] .scrub-word {
   width: 8px;
   height: 8px;
   margin: -4px 0 0 -4px;
-  background: #fff;
+  background: var(--pink);
+  box-shadow: 0 0 12px var(--pink);
 }
 .cursor-ring {
   width: 40px;
   height: 40px;
   margin: -20px 0 0 -20px;
-  border: 1px solid #fff;
+  border: 1px solid var(--teal);
   transition:
     opacity 0.3s ease,
     width 0.35s ease,
@@ -210,4 +277,19 @@ html[data-motion="on"] .scrub-word {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Antenna lights on the skyline */
+@keyframes blink {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    opacity: 0.15;
+  }
+}
+.blink {
+  animation: blink 2.4s steps(1) infinite;
 }
