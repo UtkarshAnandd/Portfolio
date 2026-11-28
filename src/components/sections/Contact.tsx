@@ -11,7 +11,7 @@ export default function Contact() {
       </p>
       <a
         href={`mailto:${site.email}`}
-        className="mt-8 inline-block text-2xl font-semibold underline decoration-accent decoration-2 underline-offset-8 transition-colors hover:text-accent sm:text-3xl"
+        className="underline-grow mt-8 inline-block text-2xl font-semibold transition-colors hover:text-accent sm:text-3xl"
         data-reveal
       >
         {site.email}
@@ -23,9 +23,9 @@ export default function Contact() {
               href={s.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="transition-colors hover:text-foreground"
+              className="link-arrow transition-colors hover:text-foreground"
             >
-              {s.label} ↗
+              {s.label} <span>↗</span>
             </a>
           </li>
         ))}

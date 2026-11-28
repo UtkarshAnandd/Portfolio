@@ -8,8 +8,9 @@ export default function Projects() {
         {projects.map((p) => (
           <article
             key={p.name}
-            className="flex flex-col rounded-2xl border border-border bg-card p-6"
+            className="card-hover flex flex-col rounded-2xl border border-border bg-card p-6"
             data-reveal
+            data-spotlight
           >
             <div className="mb-3 flex items-start justify-between gap-4">
               <h3 className="text-lg font-semibold">{p.name}</h3>
@@ -28,9 +29,9 @@ export default function Projects() {
                 href={p.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-5 text-sm font-medium transition-colors hover:text-accent"
+                className="link-arrow mt-5 text-sm font-medium transition-colors hover:text-accent"
               >
-                View project ↗
+                View project <span>↗</span>
               </a>
             )}
           </article>

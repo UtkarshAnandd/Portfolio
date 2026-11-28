@@ -46,14 +46,197 @@ body {
   color: var(--background);
 }
 
-/*
- * Animation hooks (not used yet):
- *  - [data-section="<id>"] marks each section
- *  - [data-reveal] marks elements meant to fade/slide in on scroll
- * Add motion here or with a client component later; respect reduced motion.
- */
+/* ------------------------------------------------------------------ */
+/* Motion                                                              */
+/* ------------------------------------------------------------------ */
+
+/* Scroll reveal. Hidden state only applies once JS has switched motion on. */
+html[data-motion="on"] [data-reveal]:not([data-visible]) {
+  opacity: 0;
+}
+
+[data-visible] {
+  animation: reveal 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms) backwards;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Hero background */
+.hero-grid {
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 30% 40%, black 20%, transparent 75%);
+  opacity: 0.5;
+}
+
+.hero-blob {
+  position: absolute;
+  width: 28rem;
+  height: 28rem;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.18;
+}
+
+.hero-blob-1 {
+  top: -6rem;
+  left: -4rem;
+  background: var(--accent);
+  animation: drift-1 18s ease-in-out infinite alternate;
+}
+
+.hero-blob-2 {
+  bottom: -10rem;
+  right: -6rem;
+  background: #22d3ee;
+  animation: drift-2 22s ease-in-out infinite alternate;
+}
+
+@keyframes drift-1 {
+  to {
+    transform: translate(12rem, 6rem) scale(1.15);
+  }
+}
+
+@keyframes drift-2 {
+  to {
+    transform: translate(-10rem, -8rem) scale(0.9);
+  }
+}
+
+/* Name shine */
+.text-gradient {
+  background: linear-gradient(
+    100deg,
+    var(--foreground) 40%,
+    var(--accent) 50%,
+    var(--foreground) 60%
+  );
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 7s ease-in-out 1.2s infinite;
+}
+
+@keyframes shine {
+  0% {
+    background-position: 100% 0;
+  }
+  35%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+/* Availability dot */
+.pulse-ring {
+  animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes ping {
+  75%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* Cards: lift on hover */
+.card-hover {
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.35s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+/* Cards: mouse-follow glow (coordinates set by <Spotlight />) */
+[data-spotlight] {
+  position: relative;
+}
+
+[data-spotlight]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 14%, transparent),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+[data-spotlight]:hover::before {
+  opacity: 1;
+}
+
+/* Links: arrow nudges diagonally */
+.link-arrow span {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+
+.link-arrow:hover span {
+  transform: translate(2px, -2px);
+}
+
+/* Email: underline that fills into a highlight on hover */
+.underline-grow {
+  padding-bottom: 0.2em;
+  background-image:
+    linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(
+      color-mix(in srgb, var(--accent) 18%, transparent),
+      color-mix(in srgb, var(--accent) 18%, transparent)
+    );
+  background-repeat: no-repeat;
+  background-position:
+    0 100%,
+    0 100%;
+  background-size:
+    100% 2px,
+    100% 0%;
+  transition: background-size 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.underline-grow:hover {
+  background-size:
+    100% 2px,
+    100% 45%;
+}
+
+/* Respect reduced-motion: no animations, no transitions, no smooth scroll. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

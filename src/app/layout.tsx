@@ -16,12 +16,20 @@ export const metadata: Metadata = {
   },
 };
 
+// Runs before first paint: turns on motion unless the visitor prefers reduced
+// motion. Without JS this never runs, so content is never left hidden.
+const motionScript = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.dataset.motion="on"}}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       className={`${GeistSans.variable} ${GeistMono.variable} h-full scroll-smooth antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: motionScript }} />
+      </head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

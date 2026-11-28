@@ -32,8 +32,18 @@ src/
 
 Everything shown on the site comes from `src/data/site.ts`: name, links, about text, skills, open source PRs and projects. Components only render that data.
 
-## Adding animations later
+## Animations
 
-- Every section has a `data-section="<id>"` attribute.
-- Elements meant to animate in on scroll carry `data-reveal`.
-- All components are server components today. To animate, add a client component (for example with `motion` or GSAP) that targets those attributes, or wrap individual sections.
+No animation library is used: everything is IntersectionObserver plus CSS.
+
+| Effect | Where |
+| --- | --- |
+| Scroll reveal with automatic stagger | `components/motion/RevealOnScroll.tsx` + `[data-reveal]` in `globals.css` |
+| Scroll progress bar | `components/motion/ScrollProgress.tsx` |
+| Mouse-follow glow on cards | `components/motion/Spotlight.tsx` + `[data-spotlight]` |
+| Active section in the navbar | `components/NavLinks.tsx` |
+| Hero glow, grid, name shine, pulsing dot | `globals.css` (Motion section) |
+
+- To animate a new element on scroll, add `data-reveal` to it.
+- To give a card the glow, add `data-spotlight` (and `card-hover` for the lift).
+- Visitors with "reduce motion" turned on get no animations, and the content stays visible if JavaScript is disabled.

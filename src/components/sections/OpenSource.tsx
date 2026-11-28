@@ -15,10 +15,10 @@ export default function OpenSource() {
               href={c.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex flex-col gap-1 p-5 transition-colors hover:bg-foreground/[0.03] sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+              className="group flex flex-col gap-1 p-5 transition-all duration-300 hover:bg-foreground/[0.03] hover:pl-7 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
             >
               <div>
-                <p className="font-medium group-hover:text-accent">{c.title}</p>
+                <p className="font-medium transition-colors group-hover:text-accent">{c.title}</p>
                 <p className="mt-1 font-mono text-xs text-muted">
                   {c.repo} #{c.number}
                 </p>
@@ -34,9 +34,9 @@ export default function OpenSource() {
         href="https://github.com/UtkarshAnandd"
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-6 inline-block text-sm text-muted transition-colors hover:text-foreground"
+        className="link-arrow mt-6 inline-block text-sm text-muted transition-colors hover:text-foreground"
       >
-        More on GitHub ↗
+        More on GitHub <span>↗</span>
       </a>
     </Section>
   );
