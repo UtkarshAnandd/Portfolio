@@ -14,12 +14,14 @@ declare global {
 export default function SmoothScroll() {
   useEffect(() => {
     window.__motionReady = true;
+    window.scrollTo(0, 0);
     if (!motionOn()) return;
 
     const lenis = new Lenis({
       lerp: 0.1,
       anchors: { offset: -64 },
     });
+    lenis.scrollTo(0, { immediate: true });
     setLenis(lenis);
 
     lenis.on("scroll", ScrollTrigger.update);
