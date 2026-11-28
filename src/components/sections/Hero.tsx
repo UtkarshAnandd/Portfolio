@@ -1,17 +1,41 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { site } from "@/data/site";
-import NeonSea from "@/components/hero/NeonSea";
+import dynamic from "next/dynamic";
 import Skyline from "@/components/hero/Skyline";
 import Palm from "@/components/hero/Palm";
 import WeightText from "@/components/motion/WeightText";
 import LocalTime from "@/components/LocalTime";
 import { gsap, useGSAP, motionOn } from "@/lib/motion";
 
+// Three.js is the heaviest dependency; load it after the page has painted.
+const NeonSea = dynamic(() => import("@/components/hero/NeonSea"), { ssr: false });
+
 // Horizon sits at 62% of the hero height; every layer below lines up to it.
 export default function Hero() {
   const ref = useRef<HTMLElement>(null);
+
+  // Mount the WebGL sea after the page has loaded and gone idle, so it never
+  // competes with the first paint of the text.
+  const [seaReady, setSeaReady] = useState(false);
+  useEffect(() => {
+    let idle = 0;
+    const start = () => {
+      // Safari has no requestIdleCallback
+      idle =
+        typeof window.requestIdleCallback === "function"
+          ? window.requestIdleCallback(() => setSeaReady(true), { timeout: 1200 })
+          : window.setTimeout(() => setSeaReady(true), 300);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      window.removeEventListener("load", start);
+      if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
+      clearTimeout(idle);
+    };
+  }, []);
 
   useGSAP(
     () => {
@@ -22,7 +46,15 @@ export default function Hero() {
       tl.fromTo(".hero-sun", { yPercent: 70 }, { yPercent: 0, duration: 2.2, ease: "power2.out" }, 0)
         .fromTo(".hero-skyline", { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.4 }, 0.3)
         .fromTo(".hero-palm", { yPercent: 18, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.4, stagger: 0.15 }, 0.5)
-        .call(() => window.dispatchEvent(new Event("signal:on")), [], 0.5)
+        .call(
+          () => {
+            // Flag it too, in case the lazily loaded sea mounts after this fires
+            window.__signalOn = true;
+            window.dispatchEvent(new Event("signal:on"));
+          },
+          [],
+          0.5,
+        )
         .fromTo(
           "[data-intro='char']",
           { yPercent: 110, y: 0 },
@@ -32,8 +64,8 @@ export default function Hero() {
         .fromTo(
           "[data-intro='fade']",
           { opacity: 0, y: 16 },
-          { opacity: 1, y: 0, duration: 1, stagger: 0.1 },
-          1.5,
+          { opacity: 1, y: 0, duration: 0.9, stagger: 0.1 },
+          0.9,
         );
 
       // Scroll: the sun sets and night falls.
@@ -97,7 +129,7 @@ export default function Hero() {
       {/* Night falls on scroll */}
       <div aria-hidden className="hero-night pointer-events-none absolute inset-0 bg-night opacity-0" />
 
-      <NeonSea className="absolute inset-0" />
+      {seaReady && <NeonSea className="absolute inset-0" />}
 
       {/* Palms in the foreground */}
       <div aria-hidden className="hero-palm pointer-events-none absolute right-[-30vw] bottom-0 h-[72%] md:right-[-3vw] md:h-[96%]">
@@ -118,7 +150,8 @@ export default function Hero() {
         </h1>
 
         <div className="pointer-events-auto mt-auto max-w-[44ch]">
-          <p data-intro="fade" className="text-lg leading-relaxed md:text-xl">
+          {/* Visible from first paint: it's the largest text, so delaying it hurts load metrics */}
+          <p className="text-lg leading-relaxed md:text-xl">
             {site.tagline}
           </p>
           <div data-intro="fade" className="mt-6 flex items-center gap-10 text-[0.95rem] text-haze">

@@ -1,9 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/big-shoulders-display";
-import "@fontsource/ibm-plex-sans/400.css";
-import "@fontsource/ibm-plex-sans/500.css";
+import localFont from "next/font/local";
 import { site } from "@/data/site";
 import "./globals.css";
+
+// Self-hosted through next/font: preloaded, with a size-matched fallback so
+// the page doesn't jump when the web fonts arrive.
+const display = localFont({
+  src: "../../node_modules/@fontsource-variable/big-shoulders-display/files/big-shoulders-display-latin-wght-normal.woff2",
+  weight: "100 900",
+  variable: "--font-shoulders",
+  display: "swap",
+  adjustFontFallback: "Arial",
+});
+
+const body = localFont({
+  src: [
+    { path: "../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2", weight: "400" },
+    { path: "../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2", weight: "500" },
+  ],
+  variable: "--font-plex",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(`https://${site.domain}`),
@@ -14,6 +31,11 @@ export const metadata: Metadata = {
     description: site.tagline,
     url: `https://${site.domain}`,
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: site.name,
+    description: site.tagline,
   },
 };
 
@@ -31,7 +53,7 @@ const motionScript = `try{if("scrollRestoration" in history){history.scrollResto
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionScript }} />
       </head>

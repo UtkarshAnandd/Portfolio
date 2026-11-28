@@ -126,7 +126,7 @@ export default function NeonSea({ className, sunX = 0.24 }: { className?: string
     }
     const animate = motionOn();
     const small = window.innerWidth < 768;
-    const dpr = Math.min(window.devicePixelRatio, 2);
+    const dpr = Math.min(window.devicePixelRatio, small ? 1.5 : 2);
     renderer.setPixelRatio(dpr);
     renderer.setClearColor(0x000000, 0);
     renderer.domElement.style.display = "block";
@@ -137,8 +137,8 @@ export default function NeonSea({ className, sunX = 0.24 }: { className?: string
     camera.position.set(0, 1.5, 8);
 
     // ---- Sea ----
-    const rows = small ? 42 : 64;
-    const cols = small ? 220 : 420;
+    const rows = small ? 34 : 64;
+    const cols = small ? 160 : 420;
     const zFar = -240;
     const zNear = 5;
     const width = 420;
@@ -185,7 +185,7 @@ export default function NeonSea({ className, sunX = 0.24 }: { className?: string
     scene.add(new THREE.LineSegments(seaGeo, seaMat));
 
     // ---- Stars ----
-    const starCount = small ? 260 : 520;
+    const starCount = small ? 180 : 520;
     const starPos = new Float32Array(starCount * 3);
     const seeds = new Float32Array(starCount);
     for (let i = 0; i < starCount; i++) {
@@ -275,7 +275,8 @@ export default function NeonSea({ className, sunX = 0.24 }: { className?: string
     const powerOn = () => {
       intro = gsap.to(seaUniforms.uAmp, { value: 1, duration: 2.4, ease: "power2.inOut" });
     };
-    window.addEventListener("signal:on", powerOn, { once: true });
+    if (window.__signalOn) powerOn();
+    else window.addEventListener("signal:on", powerOn, { once: true });
 
     // Sunset → night as the hero scrolls away
     const st = ScrollTrigger.create({

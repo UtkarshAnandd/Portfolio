@@ -13,7 +13,7 @@ export default function About() {
             className="font-display max-w-[28ch] text-[clamp(2.25rem,5vw,4.75rem)] leading-[1.04] [font-variation-settings:'wght'_650]"
           />
 
-          <dl className="mt-20 grid gap-8 border-t border-line pt-8 sm:grid-cols-3">
+          <dl className="mt-20 grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-4">
             {facts.map((f) => (
               <div key={f.label}>
                 <dt className="text-[0.95rem] text-haze">{f.label}</dt>

@@ -30,8 +30,8 @@
   --color-orange: var(--orange);
   --color-teal: var(--teal);
   --color-sun: var(--sun);
-  --font-display: "Big Shoulders Display Variable", "Impact", system-ui, sans-serif;
-  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-display: var(--font-shoulders), "Impact", system-ui, sans-serif;
+  --font-sans: var(--font-plex), system-ui, sans-serif;
 }
 
 html {
@@ -118,7 +118,7 @@ html[data-motion="on"] [data-intro="fade"] {
 
 /* About: words light up as you scroll */
 html[data-motion="on"] .scrub-word {
-  opacity: 0.18;
+  opacity: 0.3;
 }
 
 /* Underline that draws on hover / focus */

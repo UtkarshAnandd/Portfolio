@@ -7,7 +7,7 @@ export const site = {
   role: "Full-stack engineer and open source contributor",
   location: "Indore, India",
   tagline:
-    "I build with TypeScript, React and Node, and I contribute to open source projects like Meshery (CNCF) and Sugar Labs Music Blocks.",
+    "Computer science student shipping code to CNCF and Sugar Labs open source projects. I work in TypeScript, React and Node.",
   email: "utkarsha137@gmail.com",
   domain: "utarx.in",
   timezone: "Asia/Kolkata",
@@ -23,6 +23,8 @@ export const facts = [
   { label: "Studying", value: "B.Tech Computer Science, LNCT Bhopal, graduating May 2028" },
   { label: "Based in", value: "Indore, India (IST, UTC+5:30)" },
   { label: "Looking for", value: "Remote full-stack and AI engineering roles" },
+  // TODO(Utkarsh): confirm this is accurate before publishing.
+  { label: "Exploring", value: "AI tooling, starting with Sugar Labs' AI reflection engine" },
 ];
 
 export const socials = [
@@ -59,6 +61,8 @@ export type Contribution = {
   number: number;
   status: "Merged" | "Open";
   href: string;
+  /** One line on why it mattered, for readers outside the project. */
+  impact: string;
 };
 
 export const contributions: Contribution[] = [
@@ -69,6 +73,8 @@ export const contributions: Contribution[] = [
     number: 8092,
     status: "Merged",
     href: "https://github.com/sugarlabs/musicblocks/pull/8092",
+    impact:
+      "Every commit to Music Blocks must now be signed off; maintainers enabled the check after this merged.",
   },
   {
     org: "Sugar Labs",
@@ -77,6 +83,8 @@ export const contributions: Contribution[] = [
     number: 8153,
     status: "Merged",
     href: "https://github.com/sugarlabs/musicblocks/pull/8153",
+    impact:
+      "CI now fails a pull request only when it lowers test coverage against the base branch, instead of against fixed numbers.",
   },
   {
     org: "Sugar Labs",
@@ -85,6 +93,8 @@ export const contributions: Contribution[] = [
     number: 8123,
     status: "Merged",
     href: "https://github.com/sugarlabs/musicblocks/pull/8123",
+    impact:
+      "Added unit tests for the module that draws the turtle's graphics.",
   },
   {
     org: "Sugar Labs",
@@ -93,6 +103,8 @@ export const contributions: Contribution[] = [
     number: 7480,
     status: "Merged",
     href: "https://github.com/sugarlabs/musicblocks/pull/7480",
+    impact:
+      "Music Blocks now switches light and dark themes when the operating system does, with a Firefox fallback and 11 Jest tests.",
   },
   {
     org: "Sugar Labs",
@@ -101,6 +113,8 @@ export const contributions: Contribution[] = [
     number: 7506,
     status: "Merged",
     href: "https://github.com/sugarlabs/musicblocks/pull/7506",
+    impact:
+      "Turned a community discussion (#6925) into the project's written review guidelines.",
   },
   {
     org: "Meshery (CNCF)",
@@ -109,6 +123,8 @@ export const contributions: Contribution[] = [
     number: 19454,
     status: "Merged",
     href: "https://github.com/meshery/meshery/pull/19454",
+    impact:
+      "Moved six end-to-end test files to TypeScript; my first Meshery contribution.",
   },
   {
     org: "Layer5",
@@ -117,6 +133,8 @@ export const contributions: Contribution[] = [
     number: 1428,
     status: "Merged",
     href: "https://github.com/layer5io/sistent/pull/1428",
+    impact:
+      "Added a shared icon component while consolidating icons in Sistent, Layer5's design system.",
   },
 ];
 

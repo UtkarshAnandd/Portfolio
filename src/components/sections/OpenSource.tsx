@@ -22,10 +22,15 @@ export default function OpenSource() {
                   href={c.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="ink-row grid gap-1 px-1 py-6 md:grid-cols-12 md:items-baseline md:gap-6 md:px-4"
+                  className="ink-row grid gap-1 px-1 py-6 md:grid-cols-12 md:items-start md:gap-6 md:px-4"
                 >
-                  <span className="font-display text-[clamp(1.4rem,2.3vw,1.9rem)] leading-snug [font-variation-settings:'wght'_650] md:col-span-8">
-                    {c.title}
+                  <span className="md:col-span-8">
+                    <span className="font-display block text-[clamp(1.4rem,2.3vw,1.9rem)] leading-snug [font-variation-settings:'wght'_650]">
+                      {c.title}
+                    </span>
+                    <span className="ink-row-muted mt-1 block max-w-[60ch] text-base text-haze transition-colors">
+                      {c.impact}
+                    </span>
                   </span>
                   <span className="ink-row-muted text-[0.95rem] text-haze transition-colors md:col-span-4 md:text-right">
                     {c.repo} #{c.number}
