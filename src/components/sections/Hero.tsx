@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { site } from "@/data/site";
 import Seal from "@/components/Seal";
+import InkFallback from "@/components/hero/InkFallback";
+import { webglAvailable } from "@/lib/webgl";
 import LocalTime from "@/components/LocalTime";
 import { gsap, useGSAP, motionOn } from "@/lib/motion";
 
@@ -20,9 +22,14 @@ export default function Hero() {
 
   // Mount the WebGL painting once the page has loaded and gone idle.
   const [paintReady, setPaintReady] = useState(false);
+  const [noWebgl, setNoWebgl] = useState(false);
   useEffect(() => {
     let idle = 0;
     const start = () => {
+      if (!webglAvailable()) {
+        setNoWebgl(true);
+        return;
+      }
       idle =
         typeof window.requestIdleCallback === "function"
           ? window.requestIdleCallback(() => setPaintReady(true), { timeout: 1200 })
@@ -71,6 +78,7 @@ export default function Hero() {
       className="relative isolate flex h-[100svh] min-h-[640px] flex-col overflow-hidden bg-paper"
     >
       {paintReady && <InkLandscape className="absolute inset-0 -z-10" />}
+      {noWebgl && <InkFallback className="absolute inset-0 -z-10" />}
 
       <div className="relative mx-auto flex w-full max-w-[1400px] flex-1 flex-col px-6 pt-[calc(var(--nav-h)+5vh)] pb-8 md:px-10">
         <div className="flex items-start gap-5 md:gap-8">

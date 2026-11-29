@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { gsap, ScrollTrigger, motionOn } from "@/lib/motion";
+import { webglAvailable } from "@/lib/webgl";
 
 // A sumi-e (ink-wash) landscape painted live in a fragment shader:
 // five ridges of mountains, each darkest along its ridge line and dissolving
@@ -142,7 +143,7 @@ export default function InkLandscape({ className }: { className?: string }) {
 
   useEffect(() => {
     const host = container.current;
-    if (!host) return;
+    if (!host || !webglAvailable()) return;
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false });
