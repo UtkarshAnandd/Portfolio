@@ -14,21 +14,59 @@ export default function Projects() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
+
       mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
         const distance = () => track.current!.scrollWidth - window.innerWidth;
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: section.current,
-            start: "top top",
-            end: () => `+=${distance()}`,
-            pin: true,
-            scrub: 0.8,
-            invalidateOnRefresh: true,
-          },
+        const scroll = {
+          trigger: section.current,
+          start: "top top",
+          end: () => `+=${distance()}`,
+          scrub: 0.8,
+          invalidateOnRefresh: true,
+        };
+        // The handscroll itself
+        const move = gsap.to(track.current, {
+          x: () => -distance(),
+          ease: "none",
+          scrollTrigger: { ...scroll, pin: true },
         });
-        tl.to(track.current, { x: () => -distance(), ease: "none" }, 0)
-          // The far ridge drifts slower than the panels, for depth
-          .to(".far-ridge", { x: () => -distance() * 0.35, ease: "none" }, 0);
+        // The far ridge drifts slower than the panels, for depth
+        gsap.to(".far-ridge", { x: () => -distance() * 0.35, ease: "none", scrollTrigger: scroll });
+        // Each panel is unmasked from left to right as it slides into view
+        gsap.utils.toArray<HTMLElement>(".project-panel").forEach((panel) => {
+          gsap.fromTo(
+            panel,
+            // Extend 20px past the edges so the corner registration marks show
+            { clipPath: "inset(-20px 100% -20px -20px)" },
+            {
+              clipPath: "inset(-20px -20px -20px -20px)",
+              ease: "none",
+              scrollTrigger: {
+                trigger: panel,
+                containerAnimation: move,
+                start: "left 92%",
+                end: "left 40%",
+                scrub: true,
+              },
+            },
+          );
+        });
+      });
+
+      // Phones and tablets: panels stack and wipe up as they enter
+      mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
+        gsap.utils.toArray<HTMLElement>(".project-panel").forEach((panel) => {
+          gsap.fromTo(
+            panel,
+            { clipPath: "inset(100% -20px -20px -20px)" },
+            {
+              clipPath: "inset(-20px -20px -20px -20px)",
+              duration: 1,
+              ease: "power4.out",
+              scrollTrigger: { trigger: panel, start: "top 85%", once: true },
+            },
+          );
+        });
       });
     },
     { scope: section },
@@ -57,7 +95,7 @@ export default function Projects() {
 
         <div className="relative flex shrink-0 flex-col px-6 pt-24 pb-10 md:px-10 lg:w-[34vw] lg:pt-28 lg:pb-[30vh]">
           <h2 className="text-[0.95rem] text-wash">Projects</h2>
-          <p className="font-display mt-8 max-w-[14ch] text-[clamp(2.25rem,4vw,3.75rem)] leading-[1.15] font-extrabold">
+          <p data-clip="up" className="font-display mt-8 max-w-[14ch] text-[clamp(2.25rem,4vw,3.75rem)] leading-[1.15] font-extrabold">
             What I&apos;m building now.
           </p>
         </div>
@@ -67,7 +105,7 @@ export default function Projects() {
             key={p.name}
             className="relative flex shrink-0 flex-col border-t border-mist px-6 py-14 md:px-10 lg:w-[min(56vw,820px)] lg:border-t-0 lg:py-28 lg:pb-[30vh]"
           >
-            <div className="reg flex h-full flex-col p-6 md:p-10">
+            <div className="project-panel reg flex h-full flex-col p-6 md:p-10">
               <p className="flex items-center gap-2 text-[0.95rem] text-wash">
                 <span
                   aria-hidden

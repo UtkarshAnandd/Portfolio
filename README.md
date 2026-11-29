@@ -43,7 +43,10 @@ Everything shown on the site comes from `src/data/site.ts`. Components only rend
 
 | Effect | Where |
 | --- | --- |
-| Ink-wash landscape shader (Three.js): layered ridges, mist, red sun, drifting petals that scatter from the cursor | `hero/InkLandscape.tsx` |
+| Ink-wash landscape shader (Three.js): layered ridges, mist, red sun | `hero/InkLandscape.tsx` |
+| Liquid cursor reveal: the cursor drags a metaball ink blot that shows a negative of the painting; hero text flips colour inside it | `hero/InkLandscape.tsx`, `sections/Hero.tsx` |
+| Palash petals that scatter from the cursor (2D canvas, in front of the text) | `hero/InkPetals.tsx` |
+| Clip-path reveals: headlines wipe up, PR rows wipe in, project panels unmask as they slide in, Contact spreads open like an ink drop | `motion/ClipReveals.tsx`, `sections/Projects.tsx` |
 | Name bleeds in like wet ink; the seal stamps down | `globals.css`, `sections/Hero.tsx` |
 | Smooth scrolling synced with ScrollTrigger | `motion/SmoothScroll.tsx` |
 | About statement soaks into the paper word by word | `motion/ScrubText.tsx` |

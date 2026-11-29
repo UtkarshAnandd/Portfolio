@@ -6,6 +6,7 @@ import Projects from "@/components/sections/Projects";
 import Contact from "@/components/sections/Contact";
 import SmoothScroll from "@/components/motion/SmoothScroll";
 import Cursor from "@/components/motion/Cursor";
+import ClipReveals from "@/components/motion/ClipReveals";
 
 export default function Home() {
   return (
@@ -20,6 +21,7 @@ export default function Home() {
         <Projects />
         <Contact />
       </main>
+      <ClipReveals />
     </>
   );
 }

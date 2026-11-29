@@ -7,11 +7,11 @@ import LocalTime from "@/components/LocalTime";
 // The page ends at night: ink-black paper, and an ensō brushed around the email.
 export default function Contact() {
   return (
-    <section id="contact" className="relative isolate scroll-mt-16 overflow-hidden bg-night text-paper">
+    <section id="contact" data-clip="drop" className="relative isolate scroll-mt-16 overflow-hidden bg-night text-paper">
       <div className="mx-auto max-w-[1400px] px-6 pt-24 pb-10 md:px-10 md:pt-36">
         <div className="grid gap-y-10 md:grid-cols-12">
           <h2 className="text-[0.95rem] text-night-wash md:col-span-3">Contact</h2>
-          <p className="font-display max-w-[20ch] text-[clamp(2rem,4.4vw,3.9rem)] leading-[1.2] font-semibold md:col-span-9">
+          <p data-clip="up" className="font-display max-w-[20ch] text-[clamp(2rem,4.4vw,3.9rem)] leading-[1.2] font-semibold md:col-span-9">
             {site.availability} Email is the fastest way to reach me.
           </p>
         </div>

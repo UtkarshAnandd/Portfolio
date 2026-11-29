@@ -12,11 +12,11 @@ export default function OpenSource() {
         <h2 className="text-[0.95rem] text-wash md:col-span-3">Open source</h2>
 
         <div className="md:col-span-9">
-          <p className="font-display max-w-[24ch] text-[clamp(1.75rem,3.2vw,2.75rem)] leading-[1.25] font-semibold">
+          <p data-clip="up" className="font-display max-w-[24ch] text-[clamp(1.75rem,3.2vw,2.75rem)] leading-[1.25] font-semibold">
             {merged.length} merged pull requests to {orgList}.
           </p>
 
-          <ul className="mt-14 border-t border-mist">
+          <ul data-clip="rows" className="mt-14 border-t border-mist">
             {merged.map((c) => (
               <li key={c.href} className="border-b border-mist">
                 <a
