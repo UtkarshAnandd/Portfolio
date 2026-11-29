@@ -109,7 +109,7 @@ export default function Projects() {
               <p className="flex items-center gap-2 text-[0.95rem] text-wash">
                 <span
                   aria-hidden
-                  className={`h-2 w-2 rounded-full ${p.status === "Shipped" ? "bg-ink" : "bg-seal"}`}
+                  className={`h-2 w-2 rounded-full ${p.status === "Shipped" ? "bg-ink" : "bg-jade"}`}
                 />
                 {p.status}
               </p>

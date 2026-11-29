@@ -6,6 +6,7 @@ import { site } from "@/data/site";
 import Seal from "@/components/Seal";
 import InkFallback from "@/components/hero/InkFallback";
 import InkPetals from "@/components/hero/InkPetals";
+import HeroWaver from "@/components/hero/HeroWaver";
 import { webglAvailable } from "@/lib/webgl";
 import LocalTime from "@/components/LocalTime";
 import { gsap, useGSAP, motionOn } from "@/lib/motion";
@@ -80,6 +81,10 @@ export default function Hero() {
       className="relative isolate flex h-[100svh] min-h-[640px] flex-col overflow-hidden bg-paper"
     >
       {paintReady && <InkLandscape className="absolute inset-0 -z-10" />}
+      {/* Hidden on a ridge; appears and waves when the cursor's lens finds it */}
+      {paintReady && (
+        <HeroWaver className="pointer-events-none absolute bottom-[34%] left-[62%] -z-[5] h-14 w-12 md:bottom-[37%] md:left-[63%] md:h-16 md:w-14" />
+      )}
       {noWebgl && <InkFallback className="absolute inset-0 -z-10" />}
 
       <div className="relative mx-auto flex w-full max-w-[1400px] flex-1 flex-col px-6 pt-[calc(var(--nav-h)+5vh)] pb-8 md:px-10">

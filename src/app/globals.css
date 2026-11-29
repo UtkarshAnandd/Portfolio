@@ -11,6 +11,7 @@
   --wash: #5e5c58;
   --mist: #cfcdc7;
   --seal: #c8211b;
+  --jade: #3f7a52;
   --night: #121110;
   --night-wash: #a3a09a;
   --nav-h: 4rem;
@@ -22,6 +23,7 @@
   --color-wash: var(--wash);
   --color-mist: var(--mist);
   --color-seal: var(--seal);
+  --color-jade: var(--jade);
   --color-night: var(--night);
   --color-night-wash: var(--night-wash);
   --font-display: var(--font-mincho), "Times New Roman", serif;
@@ -89,6 +91,25 @@ body {
 .reg::after {
   right: -9px;
   bottom: -9px;
+}
+
+/* Contact: the ensō swells while the email is hovered; the seal re-stamps on hover */
+.enso {
+  transition: scale 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.enso-area:has(.email-btn:hover) .enso,
+.enso-area:has(.email-btn:focus-visible) .enso {
+  scale: 1.04;
+}
+.contact-seal {
+  transition:
+    rotate 0.3s cubic-bezier(0.3, 1.6, 0.5, 1),
+    scale 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+  rotate: -3deg;
+}
+.contact-seal:hover {
+  scale: 0.88;
+  rotate: -8deg;
 }
 
 /* Lenis smooth scroll */

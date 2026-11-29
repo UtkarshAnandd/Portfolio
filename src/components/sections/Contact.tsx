@@ -1,14 +1,19 @@
 import { site, socials } from "@/data/site";
 import Magnetic from "@/components/motion/Magnetic";
+import BrushTrail from "@/components/contact/BrushTrail";
+import CopyEmail from "@/components/contact/CopyEmail";
 import Enso from "@/components/motion/Enso";
 import Seal from "@/components/Seal";
 import LocalTime from "@/components/LocalTime";
 
 // The page ends at night: ink-black paper, and an ensō brushed around the email.
+// The cursor paints fading strokes on the dark paper, the ensō turns its gap
+// toward the cursor, and clicking the email copies it with a seal stamp.
 export default function Contact() {
   return (
     <section id="contact" data-clip="drop" className="relative isolate scroll-mt-16 overflow-hidden bg-night text-paper">
-      <div className="mx-auto max-w-[1400px] px-6 pt-24 pb-10 md:px-10 md:pt-36">
+      <BrushTrail className="pointer-events-none absolute inset-0 h-full w-full" />
+      <div className="relative mx-auto max-w-[1400px] px-6 pt-24 pb-10 md:px-10 md:pt-36">
         <div className="grid gap-y-10 md:grid-cols-12">
           <h2 className="text-[0.95rem] text-night-wash md:col-span-3">Contact</h2>
           <p data-clip="up" className="font-display max-w-[20ch] text-[clamp(2rem,4.4vw,3.9rem)] leading-[1.2] font-semibold md:col-span-9">
@@ -16,16 +21,11 @@ export default function Contact() {
           </p>
         </div>
 
-        <div className="relative mt-16 flex min-h-[min(118vw,840px)] items-center justify-center md:mt-24">
-          <Enso className="absolute top-1/2 left-1/2 w-[min(118vw,840px)] -translate-x-1/2 -translate-y-1/2 text-paper" />
+        <div className="enso-area relative mt-16 flex min-h-[min(118vw,840px)] items-center justify-center md:mt-24">
+          <Enso className="enso absolute top-1/2 left-1/2 w-[min(118vw,840px)] -translate-x-1/2 -translate-y-1/2 text-paper" />
           <div className="relative flex flex-col items-center text-center">
             <Magnetic strength={0.15}>
-              <a
-                href={`mailto:${site.email}`}
-                className="font-display block px-4 text-[clamp(1.1rem,2.5vw,2.25rem)] leading-tight font-semibold break-all transition-colors duration-500 hover:text-seal"
-              >
-                {site.email}
-              </a>
+              <CopyEmail email={site.email} />
             </Magnetic>
             {site.resumeUrl && (
               <a
@@ -38,7 +38,7 @@ export default function Contact() {
               </a>
             )}
           </div>
-          <Seal className="absolute right-[8%] bottom-[6%] w-14 md:right-[calc(50%-min(46vw,310px))] md:w-20" />
+          <Seal className="contact-seal absolute right-[8%] bottom-[6%] w-14 md:right-[calc(50%-min(46vw,310px))] md:w-20" />
         </div>
 
         <footer className="mt-20 grid gap-6 border-t border-white/15 pt-8 text-[0.95rem] text-night-wash md:mt-28 md:grid-cols-12">

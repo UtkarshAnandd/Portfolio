@@ -1,11 +1,23 @@
+"use client";
+
+import { useState } from "react";
 import InkRidge from "@/components/InkRidge";
+import { discPosition, skyNow } from "@/lib/sky";
 
 // Static ink-wash scene for browsers without WebGL: a red sun setting behind
 // three layers of SVG ridges. Same composition as the live painting.
 export default function InkFallback({ className }: { className?: string }) {
+  // Sun or moon placed by the time in Indore (computed once on mount)
+  const [pos] = useState(() => {
+    const sky = skyNow();
+    return { ...discPosition(sky.progress, window.innerWidth < 768), night: sky.night };
+  });
   return (
     <div aria-hidden className={className}>
-      <div className="absolute top-[40%] right-[12%] aspect-square w-[22vw] max-w-[230px] min-w-[120px] rounded-full bg-seal opacity-90 blur-[0.5px]" />
+      <div
+        className="absolute aspect-square w-[22vw] max-w-[230px] min-w-[120px] -translate-x-1/2 translate-y-1/2 rounded-full bg-seal opacity-90 blur-[0.5px]"
+        style={{ left: `${pos.x * 100}%`, bottom: `${pos.y * 100}%`, opacity: pos.night > 0.5 ? 0.75 : 0.9 }}
+      />
       <InkRidge className="absolute bottom-[20%] left-0 h-[34%] w-full" seed={3} peaks={6} tone={0.35} />
       <InkRidge className="absolute bottom-[6%] left-0 h-[32%] w-full" seed={8} peaks={8} tone={0.6} />
       <InkRidge className="absolute -bottom-[2%] left-0 h-[26%] w-full" seed={13} peaks={11} tone={0.9} />

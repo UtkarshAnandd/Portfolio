@@ -4,11 +4,14 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { gsap, ScrollTrigger, motionOn } from "@/lib/motion";
 import { webglAvailable } from "@/lib/webgl";
+import { discPosition, skyNow } from "@/lib/sky";
+import { lens } from "@/lib/lens";
 
 // A sumi-e (ink-wash) landscape painted live in a fragment shader:
 // five ridges of mountains, each darkest along its ridge line and dissolving
 // into mist below, a seal-red sun behind them, drifting fog, and rice-paper
-// fibre. Layers shift with the mouse for depth; on scroll the mist rises.
+// fibre. The red disc is the sun or the moon depending on the time in Indore.
+// Layers shift with the mouse for depth; on scroll the mist rises.
 // The cursor drags a liquid lens that reveals the sketch under the painting.
 
 const fragmentShader = /* glsl */ `
@@ -22,6 +25,8 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uInk;
   uniform vec3 uSeal;
   uniform vec2 uSun;
+  uniform float uNight;      // 0 by day, 1 at night (Indore time)
+  uniform vec2 uMoonShadow;  // offset of the shadow disc that carves the moon phase
   // Liquid cursor reveal: a trail of points (x, y in aspect-corrected space, strength)
   uniform vec3 uTrail[TRAIL];
   varying vec2 vUv;
@@ -52,11 +57,16 @@ const fragmentShader = /* glsl */ `
     // Paper (fibre texture comes from the page-wide grain overlay)
     vec3 col = uPaper;
 
-    // Sun: seal red, softly bled at the edge
+    // Night: a faint dusk wash over the upper sky
+    col = mix(col, uInk, uNight * 0.1 * smoothstep(0.25, 1.0, uv.y));
+
+    // Sun by day, moon by night: seal red, softly bled at the edge.
+    // At night a shadow disc carves out the real moon phase.
     vec2 sp = vec2((uv.x - uSun.x) * aspect, uv.y - uSun.y) + uMouse * 0.004;
     float sr = length(sp) + (fbm(sp * 18.0) - 0.5) * 0.012;
-    float sun = smoothstep(0.105, 0.098, sr) * uReveal;
-    col = mix(col, uSeal, sun * 0.9);
+    float shade = smoothstep(0.105, 0.098, length(sp - uMoonShadow)) * uNight;
+    float sun = smoothstep(0.105, 0.098, sr) * (1.0 - shade) * uReveal;
+    col = mix(col, uSeal, sun * mix(0.9, 0.8, uNight));
 
     // One drifting fog field, shared by every layer
     float fog = fbm(vec2(p.x * 1.6 - uTime * 0.02, uv.y * 5.0 + uTime * 0.01));
@@ -201,6 +211,8 @@ export default function InkLandscape({ className }: { className?: string }) {
       uInk: { value: new THREE.Vector3(0x16, 0x15, 0x14).divideScalar(255) },
       uSeal: { value: new THREE.Vector3(0xc8, 0x21, 0x1b).divideScalar(255) },
       uSun: { value: new THREE.Vector2(0.76, 0.6) },
+      uNight: { value: 0 },
+      uMoonShadow: { value: new THREE.Vector2(10, 0) },
       uTrail: { value: Array.from({ length: TRAIL }, () => new THREE.Vector3(0, -10, 0)) },
     };
     const quadGeo = new THREE.PlaneGeometry(2, 2);
@@ -221,14 +233,28 @@ export default function InkLandscape({ className }: { className?: string }) {
       renderer.domElement.style.width = `${w}px`;
       renderer.domElement.style.height = `${h}px`;
       uniforms.uRes.value.set(w, h);
-      // Keep the sun clear of the name on narrow screens
-      uniforms.uSun.value.set(w < 768 ? 0.74 : 0.76, w < 768 ? 0.36 : 0.6);
+      placeSky();
     };
+
+    // Sun or moon, placed by the time in Indore; refreshed every minute
+    const placeSky = () => {
+      const sky = skyNow();
+      const pos = discPosition(sky.progress, host.clientWidth < 768);
+      uniforms.uSun.value.set(pos.x, pos.y);
+      uniforms.uNight.value = sky.night;
+      // Shadow disc: far away at full moon, on top of the moon at new moon.
+      // Waxing moons are lit on the right, so the shadow sits to the left.
+      const fromFull = Math.abs(sky.moonPhase - 0.5) * 2; // 0 full … 1 new
+      const side = sky.moonPhase < 0.5 ? -1 : 1;
+      uniforms.uMoonShadow.value.set(side * 0.21 * (1 - fromFull), 0.02 * (1 - fromFull));
+    };
+    const skyTimer = window.setInterval(placeSky, 60_000);
     const ro = new ResizeObserver(resize);
     ro.observe(host);
     resize();
 
     const dispose = () => {
+      clearInterval(skyTimer);
       ro.disconnect();
       quadGeo.dispose();
       quadMat.dispose();
@@ -318,6 +344,12 @@ export default function InkLandscape({ className }: { className?: string }) {
         b.y += (a.y - b.y) * 0.45;
         b.z = a.z * 0.86;
       }
+      // Share the lens with the DOM (for the hidden waving figure)
+      const { x: hw, y: hh } = uniforms.uRes.value;
+      lens.x = (head.x / aspect) * hw;
+      lens.y = (1 - head.y) * hh;
+      lens.strength = head.z;
+      lens.radius = Math.sqrt(Math.max(0, 0.0042 * head.z - 0.0004)) * hh * 1.5;
       renderer.render(scene, camera);
     };
     frame = requestAnimationFrame(loop);
