@@ -28,10 +28,9 @@ export default function Navbar() {
       className="fixed inset-x-0 top-0 z-50 bg-paper/80 backdrop-blur-md"
     >
       <nav className="mx-auto flex h-[var(--nav-h)] max-w-[1400px] items-center justify-between px-6 md:px-10">
-        {/* Logo: the उ seal, stamped beside the name */}
-        <a href="#top" className="nav-logo flex items-center gap-3 text-[0.95rem] font-medium">
-          <Seal className="nav-seal h-8 w-8 shrink-0" aria-hidden title="" />
-          {site.name}
+        {/* Logo: the उ seal on its own; the name is kept for screen readers */}
+        <a href="#top" className="nav-logo flex items-center" aria-label={`${site.name}, back to top`}>
+          <Seal className="nav-seal h-9 w-9 shrink-0" aria-hidden title="" />
         </a>
         <NavLinks />
         <MobileMenu />
