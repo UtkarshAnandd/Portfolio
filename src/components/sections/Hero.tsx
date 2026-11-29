@@ -1,32 +1,32 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { site } from "@/data/site";
 import dynamic from "next/dynamic";
-import Skyline from "@/components/hero/Skyline";
-import Palm from "@/components/hero/Palm";
-import WeightText from "@/components/motion/WeightText";
+import { site } from "@/data/site";
+import Seal from "@/components/Seal";
 import LocalTime from "@/components/LocalTime";
 import { gsap, useGSAP, motionOn } from "@/lib/motion";
 
 // Three.js is the heaviest dependency; load it after the page has painted.
-const NeonSea = dynamic(() => import("@/components/hero/NeonSea"), { ssr: false });
+const InkLandscape = dynamic(() => import("@/components/hero/InkLandscape"), { ssr: false });
 
-// Horizon sits at 62% of the hero height; every layer below lines up to it.
+const reveal = () => {
+  window.__inkReveal = true;
+  window.dispatchEvent(new Event("ink:reveal"));
+};
+
 export default function Hero() {
   const ref = useRef<HTMLElement>(null);
 
-  // Mount the WebGL sea after the page has loaded and gone idle, so it never
-  // competes with the first paint of the text.
-  const [seaReady, setSeaReady] = useState(false);
+  // Mount the WebGL painting once the page has loaded and gone idle.
+  const [paintReady, setPaintReady] = useState(false);
   useEffect(() => {
     let idle = 0;
     const start = () => {
-      // Safari has no requestIdleCallback
       idle =
         typeof window.requestIdleCallback === "function"
-          ? window.requestIdleCallback(() => setSeaReady(true), { timeout: 1200 })
-          : window.setTimeout(() => setSeaReady(true), 300);
+          ? window.requestIdleCallback(() => setPaintReady(true), { timeout: 1200 })
+          : window.setTimeout(() => setPaintReady(true), 300);
     };
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true });
@@ -37,56 +37,29 @@ export default function Hero() {
     };
   }, []);
 
+  // The one orchestrated moment: the landscape emerges from mist, the name
+  // bleeds onto the paper like wet ink (a CSS animation, see globals.css),
+  // then the seal is stamped beside it.
   useGSAP(
     () => {
       if (!motionOn()) return;
-
-      // Load: the sun rises, the city appears, the sea powers on, the name rises.
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      tl.fromTo(".hero-sun", { yPercent: 70 }, { yPercent: 0, duration: 2.2, ease: "power2.out" }, 0)
-        .fromTo(".hero-skyline", { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.4 }, 0.3)
-        .fromTo(".hero-palm", { yPercent: 18, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.4, stagger: 0.15 }, 0.5)
-        .call(
-          () => {
-            // Flag it too, in case the lazily loaded sea mounts after this fires
-            window.__signalOn = true;
-            window.dispatchEvent(new Event("signal:on"));
-          },
-          [],
-          0.5,
-        )
+      gsap
+        .timeline()
+        .call(reveal, [], 0.1)
         .fromTo(
-          "[data-intro='char']",
-          { yPercent: 110, y: 0 },
-          { yPercent: 0, y: 0, duration: 1.2, stagger: 0.04, ease: "power4.out" },
-          0.7,
+          "[data-intro='seal']",
+          { opacity: 0, scale: 1.8, rotate: -14 },
+          { opacity: 1, scale: 1, rotate: -4, duration: 0.42, ease: "power4.in" },
+          1.5,
         )
+        // A small bounce as the stamp lifts
+        .to("[data-intro='seal']", { scale: 1.04, duration: 0.12, yoyo: true, repeat: 1, ease: "power1.out" })
         .fromTo(
           "[data-intro='fade']",
-          { opacity: 0, y: 16 },
-          { opacity: 1, y: 0, duration: 0.9, stagger: 0.1 },
-          0.9,
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.9, stagger: 0.1, ease: "power3.out" },
+          1.8,
         );
-
-      // Scroll: the sun sets and night falls.
-      gsap
-        .timeline({
-          scrollTrigger: { trigger: ref.current, start: "top top", end: "bottom top", scrub: true },
-        })
-        .to(".hero-sun", { yPercent: 85, ease: "none" }, 0)
-        .to(".hero-night", { opacity: 0.85, ease: "none" }, 0)
-        .to(".hero-palm", { yPercent: 6, ease: "none" }, 0);
-
-      // Palms sway gently in the breeze
-      gsap.to(".hero-palm svg", {
-        rotate: 1.6,
-        transformOrigin: "50% 100%",
-        duration: 4,
-        ease: "sine.inOut",
-        yoyo: true,
-        repeat: -1,
-        stagger: 1.3,
-      });
     },
     { scope: ref },
   );
@@ -95,76 +68,36 @@ export default function Hero() {
     <section
       id="top"
       ref={ref}
-      className="relative isolate flex h-[100svh] min-h-[640px] flex-col overflow-hidden"
+      className="relative isolate flex h-[100svh] min-h-[640px] flex-col overflow-hidden bg-paper"
     >
-      {/* Sky */}
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10"
-        style={{
-          background:
-            "linear-gradient(180deg, #1d0f36 0%, #3a1670 22%, #7b2ff7 38%, #ff2e88 52%, #ff8a3d 59%, #ffc857 62%, #1d0f36 62%)",
-        }}
-      />
+      {paintReady && <InkLandscape className="absolute inset-0 -z-10" />}
 
-      {/* Sun, clipped at the horizon so it can set behind it */}
-      <div aria-hidden className="absolute inset-x-0 top-0 h-[62%] overflow-hidden">
-        <div className="hero-sun absolute bottom-[-6%] left-1/2 aspect-square w-[72vw] -translate-x-1/2 md:left-[62%] md:w-[min(32vw,460px)]">
-          <div className="sun h-full w-full" />
+      <div className="relative mx-auto flex w-full max-w-[1400px] flex-1 flex-col px-6 pt-[calc(var(--nav-h)+5vh)] pb-8 md:px-10">
+        <div className="flex items-start gap-5 md:gap-8">
+          <h1 className="font-display text-[19vw] leading-[0.92] font-extrabold tracking-[-0.03em] mix-blend-multiply md:text-[clamp(4.5rem,11vw,11rem)]">
+            <span data-intro="ink" className="block">
+              Utkarsh
+            </span>
+            <span data-intro="ink" className="block">
+              Anand
+            </span>
+          </h1>
+          <Seal className="mt-[1.2vw] w-[15vw] shrink-0 md:w-[clamp(4rem,7vw,7rem)]" data-intro="seal" />
         </div>
-      </div>
 
-      {/* City on the horizon */}
-      <div aria-hidden className="hero-skyline absolute inset-x-0 bottom-[38%] h-[14vh] md:h-[18vh]">
-        <Skyline className="h-full w-full" />
-      </div>
+        {/* Visible from first paint: it's the largest text block, so delaying it hurts load metrics */}
+        <p className="mt-8 max-w-[38ch] text-lg leading-relaxed md:text-xl">{site.tagline}</p>
 
-      {/* Water */}
-      <div
-        aria-hidden
-        className="absolute inset-x-0 top-[62%] bottom-0"
-        style={{ background: "linear-gradient(180deg, #2a1150 0%, #140a26 70%)" }}
-      />
-
-      {/* Night falls on scroll */}
-      <div aria-hidden className="hero-night pointer-events-none absolute inset-0 bg-night opacity-0" />
-
-      {seaReady && <NeonSea className="absolute inset-0" />}
-
-      {/* Palms in the foreground */}
-      <div aria-hidden className="hero-palm pointer-events-none absolute right-[-30vw] bottom-0 h-[72%] md:right-[-3vw] md:h-[96%]">
-        <Palm className="h-full w-auto" />
-      </div>
-      <div aria-hidden className="hero-palm pointer-events-none absolute right-[18vw] bottom-0 hidden h-[64%] md:block">
-        <Palm className="h-full w-auto" flip />
-      </div>
-
-      <div className="pointer-events-none relative mx-auto flex w-full max-w-[1400px] flex-1 flex-col px-6 pt-[calc(var(--nav-h)+3vh)] pb-8 md:px-10">
-        <h1 className="font-display poster-shadow uppercase text-[25vw] leading-[0.82] tracking-[-0.01em] md:text-[clamp(5rem,17vw,16rem)]">
-          <span className="mask-line">
-            <WeightText text="Utkarsh" intro />
-          </span>
-          <span className="mask-line">
-            <WeightText text="Anand" intro />
-          </span>
-        </h1>
-
-        <div className="pointer-events-auto mt-auto max-w-[44ch]">
-          {/* Visible from first paint: it's the largest text, so delaying it hurts load metrics */}
-          <p className="text-lg leading-relaxed md:text-xl">
-            {site.tagline}
+        <div data-intro="fade" className="mt-auto flex items-center gap-10 text-[0.95rem] text-wash">
+          <p>
+            Indore, <LocalTime /> IST
           </p>
-          <div data-intro="fade" className="mt-6 flex items-center gap-10 text-[0.95rem] text-haze">
-            <p>
-              Indore, <LocalTime /> IST
-            </p>
-            <a href="#about" className="flex items-center gap-3">
-              Scroll
-              <span className="relative block h-8 w-px overflow-hidden bg-line">
-                <span className="cue-line absolute inset-0 bg-teal" />
-              </span>
-            </a>
-          </div>
+          <a href="#about" className="flex items-center gap-3">
+            Scroll
+            <span className="relative block h-8 w-px overflow-hidden bg-mist">
+              <span className="cue-line absolute inset-0 bg-ink" />
+            </span>
+          </a>
         </div>
       </div>
     </section>

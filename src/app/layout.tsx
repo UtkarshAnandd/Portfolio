@@ -5,12 +5,14 @@ import "./globals.css";
 
 // Self-hosted through next/font: preloaded, with a size-matched fallback so
 // the page doesn't jump when the web fonts arrive.
-const display = localFont({
-  src: "../../node_modules/@fontsource-variable/big-shoulders-display/files/big-shoulders-display-latin-wght-normal.woff2",
-  weight: "100 900",
-  variable: "--font-shoulders",
+const mincho = localFont({
+  src: [
+    { path: "../../node_modules/@fontsource/shippori-mincho/files/shippori-mincho-latin-600-normal.woff2", weight: "600" },
+    { path: "../../node_modules/@fontsource/shippori-mincho/files/shippori-mincho-latin-800-normal.woff2", weight: "800" },
+  ],
+  variable: "--font-mincho",
   display: "swap",
-  adjustFontFallback: "Arial",
+  adjustFontFallback: "Times New Roman",
 });
 
 const body = localFont({
@@ -40,7 +42,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#140a26",
+  themeColor: "#e7e6e2",
 };
 
 // Runs before first paint.
@@ -53,7 +55,7 @@ const motionScript = `try{if("scrollRestoration" in history){history.scrollResto
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${mincho.variable} ${body.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionScript }} />
       </head>

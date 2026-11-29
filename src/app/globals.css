@@ -1,42 +1,36 @@
 @import "tailwindcss";
 
 /*
- * Design tokens — "sunset" theme.
- * Deep purple night, warm white text, neon pink / orange / teal, sun yellow.
+ * Design tokens — "ink" theme.
+ * Rice-paper grey, sumi ink, a mid-grey wash for secondary text,
+ * pale mist for rules, and a single seal red accent.
  */
 :root {
-  --night: #140a26;
-  --night-2: #1d0f36;
-  --dusk: #2a1150;
-  --cream: #fff4ea;
-  --haze: #b9a6cf;
-  --line: rgb(255 255 255 / 0.12);
-  --pink: #ff2e88;
-  --orange: #ff8a3d;
-  --teal: #2de2e6;
-  --sun: #ffc857;
+  --paper: #e7e6e2;
+  --ink: #161514;
+  --wash: #5e5c58;
+  --mist: #cfcdc7;
+  --seal: #c8211b;
+  --night: #121110;
+  --night-wash: #a3a09a;
   --nav-h: 4rem;
-  --sunset: linear-gradient(180deg, #ffc857 0%, #ff8a3d 30%, #ff2e88 62%, #7b2ff7 100%);
 }
 
 @theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-wash: var(--wash);
+  --color-mist: var(--mist);
+  --color-seal: var(--seal);
   --color-night: var(--night);
-  --color-night-2: var(--night-2);
-  --color-dusk: var(--dusk);
-  --color-cream: var(--cream);
-  --color-haze: var(--haze);
-  --color-line: var(--line);
-  --color-pink: var(--pink);
-  --color-orange: var(--orange);
-  --color-teal: var(--teal);
-  --color-sun: var(--sun);
-  --font-display: var(--font-shoulders), "Impact", system-ui, sans-serif;
+  --color-night-wash: var(--night-wash);
+  --font-display: var(--font-mincho), "Times New Roman", serif;
   --font-sans: var(--font-plex), system-ui, sans-serif;
 }
 
 html {
-  background: var(--night);
-  color: var(--cream);
+  background: var(--paper);
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -47,12 +41,12 @@ body {
 }
 
 ::selection {
-  background: var(--pink);
-  color: var(--night);
+  background: var(--seal);
+  color: var(--paper);
 }
 
 :focus-visible {
-  outline: 2px solid var(--teal);
+  outline: 2px solid var(--seal);
   outline-offset: 4px;
   border-radius: 2px;
 }
@@ -61,27 +55,40 @@ body {
   font-family: var(--font-display);
 }
 
-/* Retro poster type: a hard offset shadow in neon pink */
-.poster-shadow {
-  text-shadow: 0.045em 0.045em 0 var(--pink);
-}
-
-/* Sunset gradient fill for short text (not used on split/animated glyphs) */
-.sunset-text {
-  background: var(--sunset);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Film grain over everything, for a printed-poster feel */
+/* Rice-paper fibre texture over everything */
 .grain {
   position: fixed;
   inset: 0;
   z-index: 90;
   pointer-events: none;
-  opacity: 0.07;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: 0.09;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.28  0 0 0 0 0.25  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Print registration marks used to frame panels */
+.reg {
+  position: relative;
+}
+.reg::before,
+.reg::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  background:
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  opacity: 0.55;
+}
+.reg::before {
+  top: -9px;
+  left: -9px;
+}
+.reg::after {
+  right: -9px;
+  bottom: -9px;
 }
 
 /* Lenis smooth scroll */
@@ -96,29 +103,36 @@ html.lenis body {
   overflow: hidden;
 }
 
-/* Variable-weight text: each glyph's weight is set by <WeightText /> */
-.vchar {
-  display: inline-block;
-  font-variation-settings: "wght" var(--w, 800);
-  transition: font-variation-settings 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-/* Hero intro */
-.mask-line {
-  display: block;
-  overflow: hidden;
-  padding: 0 0.08em 0.08em 0;
-}
-html[data-motion="on"] [data-intro="char"] {
-  transform: translateY(110%);
-}
-html[data-motion="on"] [data-intro="fade"] {
+/* Hero intro: the name bleeds in like wet ink; the seal is stamped */
+html[data-motion="on"] [data-intro="fade"],
+html[data-motion="on"] [data-intro="seal"] {
   opacity: 0;
 }
+/* The name inks in with CSS, so it starts at first paint instead of waiting
+   for JavaScript to load */
+@keyframes ink-in {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+html[data-motion="on"] [data-intro="ink"] {
+  animation: ink-in 1.6s cubic-bezier(0.25, 0.6, 0.3, 1) 0.15s both;
+}
+html[data-motion="on"] [data-intro="ink"] + [data-intro="ink"] {
+  animation-delay: 0.4s;
+}
 
-/* About: words light up as you scroll */
+/* About: words soak in as you scroll */
 html[data-motion="on"] .scrub-word {
-  opacity: 0.3;
+  opacity: 0.22;
+  filter: blur(2px);
 }
 
 /* Underline that draws on hover / focus */
@@ -136,11 +150,11 @@ html[data-motion="on"] .scrub-word {
   background-size: 100% 1px;
 }
 .draw-line[aria-current="true"] {
-  background-image: linear-gradient(var(--pink), var(--pink));
+  background-image: linear-gradient(var(--seal), var(--seal));
   background-size: 100% 2px;
 }
 
-/* Open-source rows: a sunset gradient sweeps in from the left on hover */
+/* Open-source rows: an ink wash floods in from the left on hover */
 .ink-row {
   position: relative;
   isolation: isolate;
@@ -151,14 +165,14 @@ html[data-motion="on"] .scrub-word {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, var(--pink), var(--orange));
+  background: var(--ink);
   transform: scaleX(0);
   transform-origin: right;
-  transition: transform 0.55s cubic-bezier(0.7, 0, 0.2, 1);
+  transition: transform 0.6s cubic-bezier(0.7, 0, 0.2, 1);
 }
 .ink-row:hover,
 .ink-row:focus-visible {
-  color: var(--night);
+  color: var(--paper);
 }
 .ink-row:hover::before,
 .ink-row:focus-visible::before {
@@ -167,43 +181,22 @@ html[data-motion="on"] .scrub-word {
 }
 .ink-row:hover .ink-row-muted,
 .ink-row:focus-visible .ink-row-muted {
-  color: rgb(20 10 38 / 0.75);
+  color: var(--night-wash);
+}
+.ink-row .ink-row-seal {
+  opacity: 0;
+  transform: scale(1.4) rotate(-8deg);
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.ink-row:hover .ink-row-seal,
+.ink-row:focus-visible .ink-row-seal {
+  opacity: 1;
+  transform: scale(1) rotate(-4deg);
 }
 
-/* Hero sun: stripes cut into its lower half */
-.sun {
-  border-radius: 9999px;
-  background: linear-gradient(180deg, #ffe08a 0%, var(--sun) 25%, var(--orange) 60%, var(--pink) 100%);
-  box-shadow:
-    0 0 80px rgb(255 138 61 / 0.55),
-    0 0 220px rgb(255 46 136 / 0.35);
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    #000 0 52%,
-    transparent 52% 55%,
-    #000 55% 63%,
-    transparent 63% 67%,
-    #000 67% 74%,
-    transparent 74% 79%,
-    #000 79% 85%,
-    transparent 85% 91%,
-    #000 91% 100%
-  );
-  mask-image: linear-gradient(
-    180deg,
-    #000 0 52%,
-    transparent 52% 55%,
-    #000 55% 63%,
-    transparent 63% 67%,
-    #000 67% 74%,
-    transparent 74% 79%,
-    #000 79% 85%,
-    transparent 85% 91%,
-    #000 91% 100%
-  );
-}
-
-/* Custom cursor (fine pointers only; hidden until it moves) */
+/* Custom cursor: an ink drop and a brush ring (fine pointers only) */
 .cursor {
   position: fixed;
   top: 0;
@@ -215,17 +208,17 @@ html[data-motion="on"] .scrub-word {
   transition: opacity 0.3s ease;
 }
 .cursor-dot {
-  width: 8px;
-  height: 8px;
-  margin: -4px 0 0 -4px;
-  background: var(--pink);
-  box-shadow: 0 0 12px var(--pink);
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  background: var(--seal);
 }
 .cursor-ring {
-  width: 40px;
-  height: 40px;
-  margin: -20px 0 0 -20px;
-  border: 1px solid var(--teal);
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border: 1px solid #888;
+  mix-blend-mode: difference;
   transition:
     opacity 0.3s ease,
     width 0.35s ease,
@@ -233,9 +226,9 @@ html[data-motion="on"] .scrub-word {
     margin 0.35s ease;
 }
 .cursor-ring[data-hover="true"] {
-  width: 72px;
-  height: 72px;
-  margin: -36px 0 0 -36px;
+  width: 68px;
+  height: 68px;
+  margin: -34px 0 0 -34px;
 }
 @media (hover: hover) and (pointer: fine) {
   html[data-motion="on"][data-cursor="on"] .cursor {
@@ -279,17 +272,11 @@ html[data-motion="on"] .scrub-word {
   }
 }
 
-/* Antenna lights on the skyline */
-@keyframes blink {
-  0%,
-  70% {
-    opacity: 1;
-  }
-  80%,
-  100% {
-    opacity: 0.15;
-  }
+/* Ensō strokes: the gap is longer than the path, so an undrawn stroke shows nothing */
+.enso-stroke {
+  stroke-dasharray: 1 3;
+  stroke-dashoffset: 0;
 }
-.blink {
-  animation: blink 2.4s steps(1) infinite;
+html[data-motion="on"] .enso-stroke {
+  stroke-dashoffset: 1.02;
 }

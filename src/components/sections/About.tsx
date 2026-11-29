@@ -3,29 +3,29 @@ import ScrubText from "@/components/motion/ScrubText";
 
 export default function About() {
   return (
-    <section id="about" className="scroll-mt-16 border-t border-line">
+    <section id="about" className="scroll-mt-16 border-t border-mist">
       <div className="mx-auto grid max-w-[1400px] gap-y-10 px-6 py-24 md:grid-cols-12 md:px-10 md:py-40">
-        <h2 className="text-[0.95rem] text-haze md:col-span-3">About</h2>
+        <h2 className="text-[0.95rem] text-wash md:col-span-3">About</h2>
 
         <div className="md:col-span-9">
           <ScrubText
             text={aboutStatement}
-            className="font-display max-w-[28ch] text-[clamp(2.25rem,5vw,4.75rem)] leading-[1.04] [font-variation-settings:'wght'_650]"
+            className="font-display max-w-[26ch] text-[clamp(2rem,4.2vw,3.9rem)] leading-[1.22] font-semibold tracking-[-0.01em]"
           />
 
-          <dl className="mt-20 grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="mt-20 grid gap-8 border-t border-mist pt-8 sm:grid-cols-2 lg:grid-cols-4">
             {facts.map((f) => (
               <div key={f.label}>
-                <dt className="text-[0.95rem] text-haze">{f.label}</dt>
+                <dt className="text-[0.95rem] text-wash">{f.label}</dt>
                 <dd className="mt-2 max-w-[28ch]">{f.value}</dd>
               </div>
             ))}
           </dl>
 
-          <dl className="mt-12 grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="mt-12 grid gap-8 border-t border-mist pt-8 sm:grid-cols-2 lg:grid-cols-4">
             {skills.map((g) => (
               <div key={g.group}>
-                <dt className="text-[0.95rem] text-haze">{g.group}</dt>
+                <dt className="text-[0.95rem] text-wash">{g.group}</dt>
                 <dd className="mt-2">
                   <ul>
                     {g.items.map((item) => (

@@ -7,7 +7,7 @@ import { gsap, ScrollTrigger, motionOn, setLenis } from "@/lib/motion";
 declare global {
   interface Window {
     __motionReady?: boolean;
-    __signalOn?: boolean;
+    __inkReveal?: boolean;
   }
 }
 
