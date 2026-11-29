@@ -86,8 +86,11 @@ const fragmentShader = /* glsl */ `
 
     // Moon: cream, with darker maria, a soft terminator for the real phase,
     // and a faint earthshine on the dark side
-    float maria = smoothstep(0.5, 0.68, fbm(q * 2.3 + vec2(3.7, 1.9)));
-    float crater = smoothstep(0.62, 0.75, fbm(q * 7.0 + 11.0)) * 0.5;
+    float maria = 0.0, crater = 0.0;
+    if (uNight > 0.0 && sr < R * 1.02) {
+      maria = smoothstep(0.5, 0.68, fbm(q * 2.3 + vec2(3.7, 1.9)));
+      crater = smoothstep(0.62, 0.75, fbm(q * 7.0 + 11.0)) * 0.5;
+    }
     vec3 moonCol = vec3(0.95, 0.92, 0.83) * mix(0.8, 1.0, pow(mu, 0.35));
     moonCol = mix(moonCol, vec3(0.74, 0.71, 0.64), maria * 0.55 + crater * 0.18);
     float k = cos(6.2831853 * uPhase);        // terminator: 1 new, 0 quarter, -1 full

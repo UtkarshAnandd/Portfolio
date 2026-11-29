@@ -32,20 +32,35 @@ export default function HeroWaver({ className }: { className?: string }) {
       gsap.to(el, { opacity: 0, scale: 0.85, duration: 0.3, ease: "power2.in" });
     };
 
+    // Its centre within the hero only changes on resize, so measure it then,
+    // not every frame
+    const spot = { x: 0, y: 0, w: 0 };
+    const measure = () => {
+      spot.x = el.offsetLeft + el.offsetWidth / 2;
+      spot.y = el.offsetTop + el.offsetHeight / 2;
+      spot.w = el.offsetWidth;
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(hero);
+
     let frame = 0;
     const loop = () => {
       frame = requestAnimationFrame(loop);
-      const heroBox = hero.getBoundingClientRect();
-      const box = el.getBoundingClientRect();
-      const cx = box.left - heroBox.left + box.width / 2;
-      const cy = box.top - heroBox.top + box.height / 2;
-      const inside = lens.strength > 0.3 && Math.hypot(lens.x - cx, lens.y - cy) < lens.radius + box.width * 0.3;
+      const inside = lens.strength > 0.3 && Math.hypot(lens.x - spot.x, lens.y - spot.y) < lens.radius + spot.w * 0.3;
       if (inside && !shown) show();
       else if (!inside && shown) hide();
     };
-    frame = requestAnimationFrame(loop);
+    // Only watch while the hero is on screen
+    const io = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      frame = entry.isIntersecting ? requestAnimationFrame(loop) : 0;
+    });
+    io.observe(hero);
     return () => {
       cancelAnimationFrame(frame);
+      io.disconnect();
+      ro.disconnect();
       wave?.kill();
     };
   }, []);

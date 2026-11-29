@@ -8,7 +8,6 @@ import InkFallback from "@/components/hero/InkFallback";
 import InkPetals from "@/components/hero/InkPetals";
 import HeroWaver from "@/components/hero/HeroWaver";
 import { webglAvailable } from "@/lib/webgl";
-import LocalTime from "@/components/LocalTime";
 import { gsap, useGSAP, motionOn } from "@/lib/motion";
 
 // Three.js is the heaviest dependency; load it after the page has painted.
@@ -103,10 +102,7 @@ export default function Hero() {
         {/* Visible from first paint: it's the largest text block, so delaying it hurts load metrics */}
         <p className="mt-8 max-w-[38ch] text-lg leading-relaxed md:text-xl">{site.tagline}</p>
 
-        <div data-intro="fade" className="mt-auto flex items-center gap-10 text-[0.95rem] text-wash">
-          <p>
-            Indore, <LocalTime /> IST
-          </p>
+        <div data-intro="fade" className="mt-auto flex items-center text-[0.95rem] text-wash">
           <a href="#about" className="flex items-center gap-3">
             Scroll
             <span className="relative block h-8 w-px overflow-hidden bg-mist">

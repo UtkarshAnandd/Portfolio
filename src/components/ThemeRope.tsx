@@ -172,10 +172,14 @@ export default function ThemeRope() {
       : window.setTimeout(() => {
           end.vx = 140;
           wake();
+          el.classList.add("rope-hello");
+          hintOff = window.setTimeout(() => el.classList.remove("rope-hello"), 2600);
         }, 3200);
+    let hintOff = 0;
 
     return () => {
       clearTimeout(hello);
+      clearTimeout(hintOff);
       cancelAnimationFrame(frame);
       handle.removeEventListener("pointerdown", onDown);
       handle.removeEventListener("pointermove", onMove);
@@ -201,7 +205,7 @@ export default function ThemeRope() {
         className="rope-handle pointer-events-auto cursor-grab touch-none outline-none active:cursor-grabbing"
         role="button"
         tabIndex={0}
-        aria-label={`Switch to ${next} mode (pull the cord)`}
+        aria-label={`Pull for ${next} mode`}
       >
         {/* Large invisible hit area */}
         <circle cx="0" cy="14" r="22" fill="transparent" />
@@ -213,6 +217,10 @@ export default function ThemeRope() {
         <g stroke="var(--seal)" strokeWidth="1.4" strokeLinecap="round">
           <path d="M-4 21 L-6 40 M-2 21 L-3 41 M0 21 L0 42 M2 21 L3 41 M4 21 L6 40" />
         </g>
+        {/* Hint: shown on hover and focus, and briefly after the first swing */}
+        <text className="rope-hint" x="-14" y="30" textAnchor="end" fontSize="13" fontStyle="italic" fontFamily="var(--font-display)" fill="var(--wash)">
+          {theme === "dark" ? "pull for light" : "pull for dark"}
+        </text>
         <circle className="rope-focus" cx="0" cy="18" r="17" fill="none" stroke="var(--seal)" strokeWidth="1.5" opacity="0" />
       </g>
     </svg>
