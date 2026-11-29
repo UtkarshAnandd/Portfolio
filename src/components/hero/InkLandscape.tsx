@@ -9,7 +9,7 @@ import { webglAvailable } from "@/lib/webgl";
 // five ridges of mountains, each darkest along its ridge line and dissolving
 // into mist below, a seal-red sun behind them, drifting fog, and rice-paper
 // fibre. Layers shift with the mouse for depth; on scroll the mist rises.
-// The cursor drags a liquid ink blot that reveals a negative of the scene.
+// The cursor drags a liquid lens that reveals the sketch under the painting.
 
 const fragmentShader = /* glsl */ `
   precision highp float;
@@ -61,6 +61,12 @@ const fragmentShader = /* glsl */ `
     // One drifting fog field, shared by every layer
     float fog = fbm(vec2(p.x * 1.6 - uTime * 0.02, uv.y * 5.0 + uTime * 0.01));
 
+    // For the cursor "sketch" reveal: ridge outlines and the depth below the
+    // nearest ridge covering this pixel (for contour lines)
+    float px = 1.4 / uRes.y;
+    float ridgeLines = 0.0;
+    float nearestBelow = -1.0;
+
     // Mountain layers, far (0) to near (4)
     for (int i = 0; i < 5; i++) {
       float d = float(i) / 4.0;
@@ -78,7 +84,9 @@ const fragmentShader = /* glsl */ `
       ridge += (noise(vec2(x * 90.0, float(i))) - 0.5) * 0.006;
 
       float below = ridge - uv.y;
+      ridgeLines = max(ridgeLines, 1.0 - smoothstep(0.0, px, abs(below)));
       if (below < 0.0) continue;
+      nearestBelow = below;
 
       // Each ridge is opaque: it hides the sun and the ridges behind it,
       // then its own wash is painted on top.
@@ -103,25 +111,47 @@ const fragmentShader = /* glsl */ `
     float lowMist = smoothstep(0.32, 0.0, uv.y) * smoothstep(0.75, 0.0, uv.x) * 0.85;
     col = mix(col, uPaper, lowMist);
 
-    // ---- Liquid cursor reveal ----
-    // The cursor drags a trail of metaballs; where their field crosses the
-    // threshold, a negative of the painting shows through, like a blot of ink.
+    // ---- Liquid cursor reveal: the sketch underneath ----
+    // The cursor drags a trail of metaballs. Inside the blob the painting is
+    // replaced by its working drawing: graph paper, red ridge outlines with
+    // contour lines, and the sun as an outline. It stays light, so the hero
+    // text is always readable.
     float field = 0.0;
     for (int i = 0; i < TRAIL; i++) {
       vec3 t = uTrail[i];
       vec2 dv = p - t.xy;
       field += t.z * 0.0042 / (dot(dv, dv) + 0.0004);
     }
-    // Wobbly, bleeding edge (only computed near the blot, to keep the shader cheap)
-    float blob = 0.0;
     if (field > 0.35) {
-      field += (fbm(p * 9.0 + uTime * 0.6) - 0.5) * 0.9 * min(field, 1.0);
-      blob = smoothstep(0.92, 1.08, field);
-    }
-    if (blob > 0.0) {
-      vec3 negative = vec3(1.0) - col;
-      negative = mix(negative, uSeal, sun * 0.9); // the sun stays red
-      col = mix(col, negative, blob);
+      // Slightly wobbly edge (only computed near the blob, to keep the shader cheap)
+      field += (fbm(p * 7.0 + uTime * 0.5) - 0.5) * 0.35 * min(field, 1.0);
+      float blob = smoothstep(0.95, 1.02, field);
+      float rim = smoothstep(0.93, 0.97, field) - smoothstep(0.99, 1.04, field);
+
+      vec3 sketch = uPaper + 0.035;
+      // Graph paper: fine cells, with every fifth line darker
+      vec2 g = abs(fract(p / 0.025 - 0.5) - 0.5) * 0.025;
+      vec2 G = abs(fract(p / 0.125 - 0.5) - 0.5) * 0.125;
+      float minor = 1.0 - smoothstep(0.0, px * 0.7, min(g.x, g.y));
+      float major = 1.0 - smoothstep(0.0, px * 0.9, min(G.x, G.y));
+      sketch = mix(sketch, uInk, minor * 0.08 + major * 0.14);
+      // Contour lines inside the nearest mountain, fading with depth
+      if (nearestBelow > 0.0) {
+        float k = nearestBelow * 36.0;
+        float dist = min(fract(k), 1.0 - fract(k)) / 36.0;
+        float contour = (1.0 - smoothstep(0.0, px, dist)) * exp(-nearestBelow / 0.18);
+        sketch = mix(sketch, uSeal, contour * 0.45);
+      }
+      // Ridge outlines
+      sketch = mix(sketch, uSeal, ridgeLines * 0.9);
+      // Sun as an outline with a centre mark
+      float ring = 1.0 - smoothstep(0.0, px * 1.6, abs(sr - 0.1));
+      float centre = 1.0 - smoothstep(0.0, px * 1.2, min(abs(sp.x), abs(sp.y)));
+      centre *= step(length(sp), 0.02);
+      sketch = mix(sketch, uSeal, max(ring, centre));
+
+      col = mix(col, sketch, blob);
+      col = mix(col, uInk, clamp(rim, 0.0, 1.0) * 0.55);
     }
 
     gl_FragColor = vec4(col, 1.0);
