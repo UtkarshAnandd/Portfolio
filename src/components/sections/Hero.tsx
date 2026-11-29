@@ -83,7 +83,7 @@ export default function Hero() {
       {paintReady && <InkLandscape className="absolute inset-0 -z-10" />}
       {/* Hidden on a ridge; appears and waves when the cursor's lens finds it */}
       {paintReady && (
-        <HeroWaver className="pointer-events-none absolute bottom-[34%] left-[62%] -z-[5] h-14 w-12 md:bottom-[37%] md:left-[63%] md:h-16 md:w-14" />
+        <HeroWaver className="pointer-events-none absolute bottom-[34%] left-[62%] -z-[5] h-[4.5rem] w-14 md:bottom-[36%] md:left-[63%] md:h-24 md:w-[4.8rem]" />
       )}
       {noWebgl && <InkFallback className="absolute inset-0 -z-10" />}
 

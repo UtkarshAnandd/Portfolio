@@ -62,7 +62,7 @@ export default function MobileMenu() {
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="fixed inset-0 z-[80] flex flex-col bg-night px-6 text-paper"
+            className="fixed inset-0 z-[80] flex flex-col bg-night px-6 text-chalk"
           >
             <div className="flex h-[var(--nav-h)] items-center justify-between">
               <span className="text-[0.95rem] font-medium">{site.name}</span>

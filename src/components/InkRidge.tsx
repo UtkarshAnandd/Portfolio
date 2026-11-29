@@ -60,9 +60,9 @@ export default function InkRidge({
       <defs>
         {/* Dark along the ridge line, dissolving into mist below */}
         <linearGradient id={`${id}-wash`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0.1" stopColor="var(--ink)" stopOpacity={tone} />
-          <stop offset="0.55" stopColor="var(--ink)" stopOpacity={tone * 0.3} />
-          <stop offset="1" stopColor="var(--ink)" stopOpacity={0} />
+          <stop offset="0.1" stopColor="var(--ridge)" stopOpacity={tone} />
+          <stop offset="0.55" stopColor="var(--ridge)" stopOpacity={tone * 0.3} />
+          <stop offset="1" stopColor="var(--ridge)" stopOpacity={0} />
         </linearGradient>
         <filter id={`${id}-brush`} x="0" y="-10%" width="100%" height="120%">
           <feTurbulence type="fractalNoise" baseFrequency="0.03 0.05" numOctaves="2" seed={seed} result="n" />

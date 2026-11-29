@@ -51,7 +51,7 @@ export const viewport: Viewport = {
 // 2. Turn motion on unless the visitor prefers reduced motion. If the animation
 //    code has not started within 4s (script error, slow network), motion is
 //    switched off again so content is never left hidden.
-const motionScript = `try{if("scrollRestoration" in history){history.scrollRestoration="manual"}if(location.hash){history.replaceState(null,"",location.pathname+location.search)}}catch(e){}try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches){var d=document.documentElement;d.dataset.motion="on";setTimeout(function(){if(!window.__motionReady){delete d.dataset.motion}},4000)}}catch(e){}`;
+const motionScript = `try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t;if(t==="dark"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#191817")}}catch(e){}try{if("scrollRestoration" in history){history.scrollRestoration="manual"}if(location.hash){history.replaceState(null,"",location.pathname+location.search)}}catch(e){}try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches){var d=document.documentElement;d.dataset.motion="on";setTimeout(function(){if(!window.__motionReady){delete d.dataset.motion}},4000)}}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

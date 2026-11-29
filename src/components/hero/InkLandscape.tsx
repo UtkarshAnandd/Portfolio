@@ -6,6 +6,7 @@ import { gsap, ScrollTrigger, motionOn } from "@/lib/motion";
 import { webglAvailable } from "@/lib/webgl";
 import { discPosition, skyNow } from "@/lib/sky";
 import { lens } from "@/lib/lens";
+import { getTheme, SHADER_PALETTE, type Theme } from "@/lib/theme";
 
 // A sumi-e (ink-wash) landscape painted live in a fragment shader:
 // five ridges of mountains, each darkest along its ridge line and dissolving
@@ -24,9 +25,11 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uPaper;
   uniform vec3 uInk;
   uniform vec3 uSeal;
+  uniform vec3 uLine;        // graph paper and lens rim (dark on light paper, light on dark)
+  uniform float uDark;       // 0 light theme, 1 dark theme
   uniform vec2 uSun;
   uniform float uNight;      // 0 by day, 1 at night (Indore time)
-  uniform vec2 uMoonShadow;  // offset of the shadow disc that carves the moon phase
+  uniform float uPhase;      // moon phase: 0 new, 0.25 first quarter, 0.5 full, 0.75 last quarter
   // Liquid cursor reveal: a trail of points (x, y in aspect-corrected space, strength)
   uniform vec3 uTrail[TRAIL];
   varying vec2 vUv;
@@ -54,19 +57,57 @@ const fragmentShader = /* glsl */ `
     vec2 uv = vUv;
     vec2 p = vec2(uv.x * aspect, uv.y);
 
-    // Paper (fibre texture comes from the page-wide grain overlay)
-    vec3 col = uPaper;
+    // Paper (fibre texture comes from the page-wide grain overlay).
+    // Dark theme: a band of moonlit haze above the hills, so the black ridges
+    // read against it; it fades back to the page colour at the top and bottom.
+    float haze = smoothstep(0.02, 0.4, uv.y) * smoothstep(1.0, 0.45, uv.y);
+    vec3 sky = uPaper + uDark * vec3(0.085, 0.085, 0.095) * haze;
+    vec3 col = sky;
 
-    // Night: a faint dusk wash over the upper sky
-    col = mix(col, uInk, uNight * 0.1 * smoothstep(0.25, 1.0, uv.y));
+    // Night: the sky darkens toward the upper right, where the moon travels,
+    // and stays pale behind the name on the left
+    col = mix(col, uInk, uNight * mix(0.36, 0.3, uDark) * smoothstep(0.15, 1.0, uv.y) * smoothstep(0.1, 0.85, uv.x));
 
-    // Sun by day, moon by night: seal red, softly bled at the edge.
-    // At night a shadow disc carves out the real moon phase.
+    // Sun by day, moon by night, placed by the time in Indore
+    const float R = 0.1;
     vec2 sp = vec2((uv.x - uSun.x) * aspect, uv.y - uSun.y) + uMouse * 0.004;
-    float sr = length(sp) + (fbm(sp * 18.0) - 0.5) * 0.012;
-    float shade = smoothstep(0.105, 0.098, length(sp - uMoonShadow)) * uNight;
-    float sun = smoothstep(0.105, 0.098, sr) * (1.0 - shade) * uReveal;
-    col = mix(col, uSeal, sun * mix(0.9, 0.8, uNight));
+    float sr = length(sp);
+    float edge = smoothstep(R + 0.0018, R - 0.0018, sr);
+    vec2 q = sp / R;                       // -1..1 across the disc
+    float mu = sqrt(max(0.0, 1.0 - dot(q, q)));  // 1 at the centre, 0 at the limb
+    float low = smoothstep(0.62, 0.3, uSun.y);   // near the horizon
+
+    // Sun: warm orange, brighter at the centre (limb darkening), redder when low
+    vec3 sunCore = mix(vec3(1.0, 0.72, 0.42), vec3(0.98, 0.52, 0.27), low);
+    vec3 sunLimb = mix(vec3(0.95, 0.45, 0.17), vec3(0.86, 0.27, 0.12), low);
+    vec3 sunCol = mix(sunLimb, sunCore, pow(mu, 0.6));
+    float sunGlow = exp(-max(sr - R, 0.0) / 0.05) * 0.32 + exp(-sr / 0.45) * 0.14;
+    vec3 sunGlowCol = mix(vec3(1.0, 0.62, 0.3), vec3(0.95, 0.42, 0.2), low);
+
+    // Moon: cream, with darker maria, a soft terminator for the real phase,
+    // and a faint earthshine on the dark side
+    float maria = smoothstep(0.5, 0.68, fbm(q * 2.3 + vec2(3.7, 1.9)));
+    float crater = smoothstep(0.62, 0.75, fbm(q * 7.0 + 11.0)) * 0.5;
+    vec3 moonCol = vec3(0.95, 0.92, 0.83) * mix(0.8, 1.0, pow(mu, 0.35));
+    moonCol = mix(moonCol, vec3(0.74, 0.71, 0.64), maria * 0.55 + crater * 0.18);
+    float k = cos(6.2831853 * uPhase);        // terminator: 1 new, 0 quarter, -1 full
+    float side = uPhase < 0.5 ? q.x : -q.x;   // waxing lit on the right, waning on the left
+    float lit = smoothstep(-0.05, 0.05, side - k * sqrt(max(0.0, 1.0 - q.y * q.y)));
+    float litFrac = 0.5 - 0.5 * k;
+    vec3 earthshine = mix(col, moonCol, 0.12);
+    vec3 moonFace = mix(earthshine, moonCol, lit);
+    float moonGlow = exp(-max(sr - R, 0.0) / 0.045) * 0.28 * litFrac + exp(-sr / 0.4) * 0.08 * litFrac;
+    vec3 moonGlowCol = vec3(0.96, 0.93, 0.84);
+
+    // Light theme at night: a soft patch of dusk around the moon so the cream disc
+    // reads against pale paper
+    col = mix(col, uInk, uNight * (1.0 - uDark) * 0.24 * exp(-max(sr - R, 0.0) / 0.13) * uReveal);
+
+    vec3 disc = mix(sunCol, moonFace, uNight);
+    float glow = mix(sunGlow, moonGlow, uNight) * mix(0.75, 1.0, uDark);
+    vec3 glowCol = mix(sunGlowCol, moonGlowCol, uNight);
+    col = mix(col, glowCol, clamp(glow, 0.0, 1.0) * uReveal * (1.0 - edge));
+    col = mix(col, disc, edge * uReveal);
 
     // One drifting fog field, shared by every layer
     float fog = fbm(vec2(p.x * 1.6 - uTime * 0.02, uv.y * 5.0 + uTime * 0.01));
@@ -102,7 +143,7 @@ const fragmentShader = /* glsl */ `
       // then its own wash is painted on top.
       float appear = smoothstep(d * 0.55, d * 0.55 + 0.45, uReveal);
       float body = appear * smoothstep(0.0, 0.004, below);
-      col = mix(col, uPaper - 0.015 * d, body);
+      col = mix(col, sky - 0.015 * d, body);
 
       // Darkest at the ridge line, dissolving into mist further down
       float fall = mix(0.10, 0.30, d);
@@ -119,7 +160,7 @@ const fragmentShader = /* glsl */ `
 
     // Low mist along the bottom so text there stays readable
     float lowMist = smoothstep(0.32, 0.0, uv.y) * smoothstep(0.75, 0.0, uv.x) * 0.85;
-    col = mix(col, uPaper, lowMist);
+    col = mix(col, sky, lowMist);
 
     // ---- Liquid cursor reveal: the sketch underneath ----
     // The cursor drags a trail of metaballs. Inside the blob the painting is
@@ -138,13 +179,13 @@ const fragmentShader = /* glsl */ `
       float blob = smoothstep(0.95, 1.02, field);
       float rim = smoothstep(0.93, 0.97, field) - smoothstep(0.99, 1.04, field);
 
-      vec3 sketch = uPaper + 0.035;
+      vec3 sketch = uPaper + mix(0.035, 0.03, uDark);
       // Graph paper: fine cells, with every fifth line darker
       vec2 g = abs(fract(p / 0.025 - 0.5) - 0.5) * 0.025;
       vec2 G = abs(fract(p / 0.125 - 0.5) - 0.5) * 0.125;
       float minor = 1.0 - smoothstep(0.0, px * 0.7, min(g.x, g.y));
       float major = 1.0 - smoothstep(0.0, px * 0.9, min(G.x, G.y));
-      sketch = mix(sketch, uInk, minor * 0.08 + major * 0.14);
+      sketch = mix(sketch, uLine, minor * 0.08 + major * 0.14);
       // Contour lines inside the nearest mountain, fading with depth
       if (nearestBelow > 0.0) {
         float k = nearestBelow * 36.0;
@@ -161,7 +202,7 @@ const fragmentShader = /* glsl */ `
       sketch = mix(sketch, uSeal, max(ring, centre));
 
       col = mix(col, sketch, blob);
-      col = mix(col, uInk, clamp(rim, 0.0, 1.0) * 0.55);
+      col = mix(col, uLine, clamp(rim, 0.0, 1.0) * 0.55);
     }
 
     gl_FragColor = vec4(col, 1.0);
@@ -207,14 +248,25 @@ export default function InkLandscape({ className }: { className?: string }) {
       uReveal: { value: animate ? 0 : 1 },
       uScroll: { value: 0 },
       // Raw sRGB values: this shader writes colours straight to the screen
-      uPaper: { value: new THREE.Vector3(0xe7, 0xe6, 0xe2).divideScalar(255) },
-      uInk: { value: new THREE.Vector3(0x16, 0x15, 0x14).divideScalar(255) },
+      uPaper: { value: new THREE.Vector3() },
+      uInk: { value: new THREE.Vector3() },
+      uLine: { value: new THREE.Vector3() },
+      uDark: { value: 0 },
       uSeal: { value: new THREE.Vector3(0xc8, 0x21, 0x1b).divideScalar(255) },
       uSun: { value: new THREE.Vector2(0.76, 0.6) },
       uNight: { value: 0 },
-      uMoonShadow: { value: new THREE.Vector2(10, 0) },
+      uPhase: { value: 0.5 },
       uTrail: { value: Array.from({ length: TRAIL }, () => new THREE.Vector3(0, -10, 0)) },
     };
+    // Theme colours; switched instantly so the view transition captures the new frame
+    const applyTheme = (theme: Theme) => {
+      const pal = SHADER_PALETTE[theme];
+      uniforms.uPaper.value.fromArray(pal.paper).divideScalar(255);
+      uniforms.uInk.value.fromArray(pal.ink).divideScalar(255);
+      uniforms.uLine.value.fromArray(pal.line).divideScalar(255);
+      uniforms.uDark.value = theme === "dark" ? 1 : 0;
+    };
+    applyTheme(getTheme());
     const quadGeo = new THREE.PlaneGeometry(2, 2);
     const quadMat = new THREE.ShaderMaterial({
       vertexShader,
@@ -242,12 +294,13 @@ export default function InkLandscape({ className }: { className?: string }) {
       const pos = discPosition(sky.progress, host.clientWidth < 768);
       uniforms.uSun.value.set(pos.x, pos.y);
       uniforms.uNight.value = sky.night;
-      // Shadow disc: far away at full moon, on top of the moon at new moon.
-      // Waxing moons are lit on the right, so the shadow sits to the left.
-      const fromFull = Math.abs(sky.moonPhase - 0.5) * 2; // 0 full … 1 new
-      const side = sky.moonPhase < 0.5 ? -1 : 1;
-      uniforms.uMoonShadow.value.set(side * 0.21 * (1 - fromFull), 0.02 * (1 - fromFull));
+      uniforms.uPhase.value = sky.moonPhase;
     };
+    const onTheme = (e: CustomEvent<Theme>) => {
+      applyTheme(e.detail);
+      renderer.render(scene, camera);
+    };
+    window.addEventListener("theme:change", onTheme);
     const skyTimer = window.setInterval(placeSky, 60_000);
     const ro = new ResizeObserver(resize);
     ro.observe(host);
@@ -255,6 +308,7 @@ export default function InkLandscape({ className }: { className?: string }) {
 
     const dispose = () => {
       clearInterval(skyTimer);
+      window.removeEventListener("theme:change", onTheme);
       ro.disconnect();
       quadGeo.dispose();
       quadMat.dispose();

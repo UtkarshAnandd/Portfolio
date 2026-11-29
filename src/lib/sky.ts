@@ -76,5 +76,5 @@ export function discPosition(progress: number, narrow: boolean) {
   const arc = Math.sin(Math.PI * progress);
   return narrow
     ? { x: 0.5 + 0.45 * progress, y: 0.24 + 0.17 * arc }
-    : { x: 0.56 + 0.4 * progress, y: 0.5 + 0.34 * arc };
+    : { x: 0.56 + 0.4 * progress, y: 0.5 + 0.3 * arc };
 }

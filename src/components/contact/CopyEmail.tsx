@@ -57,7 +57,7 @@ export default function CopyEmail({ email }: { email: string }) {
       </button>
       <p id="copy-hint" className="mt-4 text-[0.9rem] text-night-wash">
         Click to copy, or{" "}
-        <a href={`mailto:${email}`} className="draw-line pb-0.5 text-paper">
+        <a href={`mailto:${email}`} className="draw-line pb-0.5 text-chalk">
           open your mail app
         </a>
       </p>
