@@ -366,3 +366,16 @@ html[data-motion="on"] .chalk-stroke {
 .rope-hello .rope-hint {
   opacity: 1;
 }
+
+/* Navbar logo: the seal sits slightly askew and re-stamps on hover */
+.nav-seal {
+  rotate: -4deg;
+  transition:
+    rotate 0.3s cubic-bezier(0.3, 1.6, 0.5, 1),
+    scale 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.nav-logo:hover .nav-seal,
+.nav-logo:focus-visible .nav-seal {
+  rotate: -10deg;
+  scale: 0.9;
+}
