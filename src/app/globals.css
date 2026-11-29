@@ -1,26 +1,381 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens — "ink" theme.
+ * Rice-paper grey, sumi ink, a mid-grey wash for secondary text,
+ * pale mist for rules, and a single seal red accent.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #e7e6e2;
+  --ink: #161514;
+  --wash: #5e5c58;
+  --mist: #cfcdc7;
+  --seal: #c8211b;
+  --jade: #3f7a52;
+  --night: #121110;
+  --night-wash: #a3a09a;
+  /* Light text on the night sections (Contact, mobile menu), same in both themes */
+  --chalk: #e7e6e2;
+  /* Ink for the SVG mountain ridges: always darker than the paper */
+  --ridge: var(--ink);
+  --nav-h: 4rem;
+}
+
+/* Dark theme: night paper, pale ink. Contact stays a deeper night below it. */
+html[data-theme="dark"] {
+  --paper: #191817;
+  --ink: #e6e3dc;
+  --wash: #9c9890;
+  --mist: #353330;
+  --seal: #d6382d;
+  --jade: #64aa7a;
+  --night: #0c0b0a;
+  --ridge: #030303;
+  color-scheme: dark;
+}
+html[data-theme="dark"] .grain {
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.85  0 0 0 0 0.83  0 0 0 0 0.8  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Theme switch: the new theme spreads from the rope like ink (see lib/theme.ts) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-wash: var(--wash);
+  --color-mist: var(--mist);
+  --color-seal: var(--seal);
+  --color-jade: var(--jade);
+  --color-night: var(--night);
+  --color-night-wash: var(--night-wash);
+  --color-chalk: var(--chalk);
+  --font-display: var(--font-mincho), "Times New Roman", serif;
+  --font-sans: var(--font-plex), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+::selection {
+  background: var(--seal);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--seal);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Rice-paper fibre texture over everything */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  /* Normal blending: a blend mode here would make the browser recomposite the
+     whole page on every scroll frame */
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.28  0 0 0 0 0.25  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Print registration marks used to frame panels */
+.reg {
+  position: relative;
+}
+.reg::before,
+.reg::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  background:
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  opacity: 0.55;
+}
+.reg::before {
+  top: -9px;
+  left: -9px;
+}
+.reg::after {
+  right: -9px;
+  bottom: -9px;
+}
+
+/* Contact: the ensō swells while the email is hovered; the seal re-stamps on hover */
+.enso {
+  transition: scale 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.enso-area:has(.email-btn:hover) .enso,
+.enso-area:has(.email-btn:focus-visible) .enso {
+  scale: 1.04;
+}
+.contact-seal {
+  transition:
+    rotate 0.3s cubic-bezier(0.3, 1.6, 0.5, 1),
+    scale 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+  rotate: -3deg;
+}
+.contact-seal:hover {
+  scale: 0.88;
+  rotate: -8deg;
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Hero intro: the name bleeds in like wet ink; the seal is stamped */
+html[data-motion="on"] [data-intro="fade"],
+html[data-motion="on"] [data-intro="seal"] {
+  opacity: 0;
+}
+/* The name inks in with CSS, so it starts at first paint instead of waiting
+   for JavaScript to load */
+@keyframes ink-in {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+html[data-motion="on"] [data-intro="ink"] {
+  animation: ink-in 1.6s cubic-bezier(0.25, 0.6, 0.3, 1) 0.15s both;
+}
+html[data-motion="on"] [data-intro="ink"] + [data-intro="ink"] {
+  animation-delay: 0.4s;
+}
+
+/* About: words soak in as you scroll */
+html[data-motion="on"] .scrub-word {
+  opacity: 0.22;
+  filter: blur(2px);
+}
+
+/* Underline that draws on hover / focus */
+.draw-line {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 100% 100%;
+  background-size: 0% 1px;
+  transition: background-size 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.draw-line:hover,
+.draw-line:focus-visible,
+.draw-line[aria-current="true"] {
+  background-position: 0 100%;
+  background-size: 100% 1px;
+}
+.draw-line[aria-current="true"] {
+  background-image: linear-gradient(var(--seal), var(--seal));
+  background-size: 100% 2px;
+}
+
+/* Open-source rows: an ink wash floods in from the left on hover */
+.ink-row {
+  position: relative;
+  isolation: isolate;
+  transition: color 0.4s ease;
+}
+.ink-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.6s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.ink-row:hover,
+.ink-row:focus-visible {
+  color: var(--paper);
+}
+.ink-row:hover::before,
+.ink-row:focus-visible::before {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.ink-row:hover .ink-row-muted,
+.ink-row:focus-visible .ink-row-muted {
+  color: color-mix(in srgb, var(--paper) 68%, var(--ink));
+}
+.ink-row .ink-row-seal {
+  opacity: 0;
+  transform: scale(1.4) rotate(-8deg);
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.ink-row:hover .ink-row-seal,
+.ink-row:focus-visible .ink-row-seal {
+  opacity: 1;
+  transform: scale(1) rotate(-4deg);
+}
+
+/* Custom cursor: an ink drop and a brush ring (fine pointers only) */
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+  border-radius: 9999px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.cursor-dot {
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  background: var(--seal);
+}
+.cursor-ring {
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border: 1px solid #888;
+  mix-blend-mode: difference;
+  transition:
+    opacity 0.3s ease,
+    width 0.35s ease,
+    height 0.35s ease,
+    margin 0.35s ease;
+}
+.cursor-ring[data-hover="true"] {
+  width: 68px;
+  height: 68px;
+  margin: -34px 0 0 -34px;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-motion="on"][data-cursor="on"] .cursor {
+    opacity: 1;
+  }
+  html[data-motion="on"][data-cursor="on"],
+  html[data-motion="on"][data-cursor="on"] a,
+  html[data-motion="on"][data-cursor="on"] button {
+    cursor: none;
+  }
+}
+
+/* Scroll cue line */
+@keyframes cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  51% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+.cue-line {
+  animation: cue 2.2s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Chalk strokes: the gap is longer than the path, so an undrawn stroke shows nothing */
+.chalk-stroke {
+  stroke-dasharray: 1 3;
+  stroke-dashoffset: 0;
+}
+html[data-motion="on"] .chalk-stroke {
+  stroke-dashoffset: 1.02;
+}
+
+/* Projects: graph paper revealed around the cursor, echoing the hero's sketch lens */
+.graph-paper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--jade) 34%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--jade) 34%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+  -webkit-mask: radial-gradient(circle 220px at var(--gx, 50%) var(--gy, 50%), #000 45%, transparent 100%);
+  mask: radial-gradient(circle 220px at var(--gx, 50%) var(--gy, 50%), #000 45%, transparent 100%);
+  transition: opacity 0.45s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .project-panel:hover .graph-paper { opacity: 1; }
+}
+
+/* Theme pull cord: show a focus ring on the tassel for keyboard users */
+.rope-handle:focus-visible .rope-focus {
+  opacity: 1;
+}
+.rope-hint {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.rope-handle:hover .rope-hint,
+.rope-handle:focus-visible .rope-hint,
+.rope-hello .rope-hint {
+  opacity: 1;
+}
+
+/* Navbar logo: the seal sits slightly askew and re-stamps on hover */
+.nav-seal {
+  rotate: -4deg;
+  transition:
+    rotate 0.3s cubic-bezier(0.3, 1.6, 0.5, 1),
+    scale 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.nav-logo:hover .nav-seal,
+.nav-logo:focus-visible .nav-seal {
+  rotate: -10deg;
+  scale: 0.9;
 }
