@@ -86,7 +86,7 @@ export default function Hero() {
 
       <div className="relative mx-auto flex w-full max-w-[1400px] flex-1 flex-col px-6 pt-[calc(var(--nav-h)+5vh)] pb-8 md:px-10">
         <div className="flex items-start gap-5 md:gap-8">
-          <h1 className="font-display text-[19vw] leading-[0.92] font-extrabold tracking-[-0.03em] text-white mix-blend-difference md:text-[clamp(4.5rem,11vw,11rem)]">
+          <h1 className="font-display text-[19vw] leading-[0.92] font-extrabold tracking-[-0.03em] blend-flip text-white mix-blend-difference md:text-[clamp(4.5rem,11vw,11rem)]">
             <span data-intro="ink" className="block">
               Utkarsh
             </span>
@@ -98,7 +98,7 @@ export default function Hero() {
         </div>
 
         {/* Visible from first paint: it's the largest text block, so delaying it hurts load metrics */}
-        <p className="mt-8 max-w-[38ch] text-lg leading-relaxed text-white mix-blend-difference md:text-xl">{site.tagline}</p>
+        <p className="mt-8 max-w-[38ch] text-lg leading-relaxed blend-flip text-white mix-blend-difference md:text-xl">{site.tagline}</p>
 
         <div data-intro="fade" className="mt-auto flex items-center gap-10 text-[0.95rem] text-wash">
           <p>

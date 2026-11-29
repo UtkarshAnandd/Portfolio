@@ -91,6 +91,13 @@ body {
   bottom: -9px;
 }
 
+/* Hero text uses white + difference blending so it flips inside the cursor's
+   ink blot. WebKit can't blend over WebGL, so there it falls back to plain ink. */
+html[data-blend="off"] .blend-flip {
+  color: var(--ink);
+  mix-blend-mode: normal;
+}
+
 /* Lenis smooth scroll */
 html.lenis,
 html.lenis body {
