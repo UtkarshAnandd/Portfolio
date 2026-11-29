@@ -68,6 +68,20 @@ export default function Projects() {
           );
         });
       });
+
+      // Graph paper follows the cursor over a panel (mouse and trackpad only)
+      mm.add("(hover: hover) and (pointer: fine)", () => {
+        const off = gsap.utils.toArray<HTMLElement>(".project-panel").map((panel) => {
+          const onMove = (e: PointerEvent) => {
+            const r = panel.getBoundingClientRect();
+            panel.style.setProperty("--gx", `${e.clientX - r.left}px`);
+            panel.style.setProperty("--gy", `${e.clientY - r.top}px`);
+          };
+          panel.addEventListener("pointermove", onMove);
+          return () => panel.removeEventListener("pointermove", onMove);
+        });
+        return () => off.forEach((f) => f());
+      });
     },
     { scope: section },
   );
@@ -105,7 +119,8 @@ export default function Projects() {
             key={p.name}
             className="relative flex shrink-0 flex-col border-t border-mist px-6 py-14 md:px-10 lg:w-[min(56vw,820px)] lg:border-t-0 lg:py-28 lg:pb-[30vh]"
           >
-            <div className="project-panel reg flex h-full flex-col p-6 md:p-10">
+            <div className="project-panel reg relative isolate flex h-full flex-col p-6 md:p-10">
+              <div aria-hidden className="graph-paper" />
               <p className="flex items-center gap-2 text-[0.95rem] text-wash">
                 <span
                   aria-hidden

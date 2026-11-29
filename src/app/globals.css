@@ -301,3 +301,23 @@ html[data-motion="on"] .scrub-word {
 html[data-motion="on"] .enso-stroke {
   stroke-dashoffset: 1.02;
 }
+
+/* Projects: graph paper revealed around the cursor, echoing the hero's sketch lens */
+.graph-paper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--jade) 34%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--jade) 34%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+  -webkit-mask: radial-gradient(circle 220px at var(--gx, 50%) var(--gy, 50%), #000 45%, transparent 100%);
+  mask: radial-gradient(circle 220px at var(--gx, 50%) var(--gy, 50%), #000 45%, transparent 100%);
+  transition: opacity 0.45s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .project-panel:hover .graph-paper { opacity: 1; }
+}
